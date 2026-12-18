@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveSkill · 实验看板</title>
+<style>
+:root{color-scheme:light;--ink:#182920;--muted:#50635a;--line:#dce6de;--paper:#f5f7f3;--green:#205941;--light:#eaf4ec;--amber:#835310;--display:#152c22}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Microsoft Yahei",sans-serif}main,header>div{max-width:1120px;margin:auto;padding-inline:clamp(16px,5vw,40px)}
+header{background:var(--display);color:#fff}header>div{padding-block:42px 32px}h1{font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.04em;margin:0 0 14px}header p{max-width:780px;color:#d3e8db;margin:0}nav{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:22px}nav a{color:#d3e8db;text-underline-offset:4px}
+section{margin:32px 0}h2{font-size:24px;line-height:1.2;margin:0 0 14px}h3{margin:0 0 7px;font-size:17px}p{margin:0 0 10px}.muted,small{color:var(--muted)}.panel{border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.host b,.tag{display:inline-block;border-radius:6px;padding:1px 8px;background:var(--light);color:var(--green);font-size:13px}.tag.plan{background:#fff2d9;color:var(--amber)}.host ul{margin:8px 0 0;padding-left:20px}
+.table{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{border-collapse:collapse;width:100%;min-width:690px;text-align:left}th,td{vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}th{background:#edf3ee;color:var(--green);font-size:13px}tbody tr:last-child td{border-bottom:0}td:first-child{font-weight:700}code{font:13px ui-monospace,monospace;overflow-wrap:anywhere;color:#214d38}code.sha{white-space:nowrap}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}button{background:#fff;color:var(--ink);border:1px solid #a9bdaf;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}:focus-visible{outline:3px solid #207b54;outline-offset:3px}.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.flow .panel{padding:14px}details{margin-top:10px}summary{cursor:pointer;color:var(--green)}ol{padding-left:22px;margin:0}li+li{margin-top:7px}pre{overflow:auto;background:#ecf3ed;padding:14px;border-radius:8px;margin:10px 0 0}footer{border-top:1px solid var(--line);padding:17px 0 28px;color:var(--muted)}@media(max-width:720px){.grid,.flow{grid-template-columns:1fr}header>div{padding-block:30px 24px}}@media print{header{background:white;color:var(--ink)}header p,nav a{color:var(--ink)}.tools{display:none}tr[hidden]{display:table-row}.panel,table{break-inside:avoid}}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}.kpi strong{font-size:26px;line-height:1.15;display:block}.kpi span{color:var(--muted);font-size:13px}.mini{margin:0 0 12px}.tools label{display:flex;gap:8px;align-items:center}.tools select,.tools input{min-width:120px;border:1px solid #a9bdaf;border-radius:6px;background:white;padding:7px 9px;font:inherit;color:var(--ink)}.tools input{width:min(230px,65vw)}.warn{background:#fff2d9;color:#77480a}.failed{background:#f9e6e2;color:#8a3425}.tag.warn{background:#fff2d9;color:#77480a}.tag.failed{background:#f9e6e2;color:#8a3425}.table a,.panel a,.muted a{color:var(--green);text-underline-offset:3px}@media(max-width:540px){.kpis{grid-template-columns:1fr}}@media print{section tr[hidden]{display:table-row}}
+:root{--rail:214px}
+body{padding-left:var(--rail);font-size:14px}
+aside{position:fixed;inset:0 auto 0 0;width:var(--rail);background:#122e26;color:#eef8ef;padding:28px 16px;z-index:5;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font:bold 21px system-ui;letter-spacing:-.7px;padding:0 9px}
+.brand svg{width:28px;height:32px}
+nav{display:grid;gap:5px;margin-top:36px;counter-reset:link}
+nav a{display:flex;align-items:center;gap:13px;text-decoration:none;border-radius:8px;padding:11px 14px;color:#c2d7ce;font-size:15px}
+nav a:before{counter-increment:link;content:counter(link,decimal-leading-zero);font:12px monospace;opacity:.65}
+nav a:hover{background:#234439;color:white}
+nav a[aria-current]{background:#8ddff9;color:#123c2e;font-weight:700}
+#menu{display:none}
+header{background:white;color:var(--ink);border-bottom:1px solid var(--line)}
+header>div,main{max-width:1500px;padding-inline:clamp(18px,3vw,48px)}
+header>div{padding-block:25px 21px}h1{letter-spacing:-.6px;font-size:27px;margin-bottom:8px}header p{color:var(--muted)}
+section{scroll-margin-top:20px;margin:30px 0 42px}h2{font-size:21px}
+.updated{display:flex;gap:5px 20px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.tools{margin:16px 0 12px}.tools input{width:min(305px,65vw)}
+#sync-count{margin-left:auto}
+.run-name{font-weight:600;color:#17513e;overflow-wrap:anywhere}
+#sync table,#runs table{table-layout:fixed;min-width:0;font-variant-numeric:tabular-nums}
+#runs td{overflow-wrap:anywhere;vertical-align:middle}
+#sync th,#runs th{position:relative;white-space:nowrap}
+#sync td,#sync th,#runs td,#runs th{padding:10px 11px}
+.grip{position:absolute;right:0;top:0;height:100%;width:14px;cursor:col-resize;touch-action:none;user-select:none;display:grid;place-items:center}
+.grip:after{content:'';width:2px;height:45%;background:#b4cabe;border-radius:2px}
+.grip:hover:after,.grip:focus:after,.grip.drag:after{height:100%;background:#138052}
+.state{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;white-space:nowrap;background:#eef1f5;color:#525f6e;font-size:12px;border-radius:6px;font-weight:600}
+.state:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.state.active{color:#2359c9;background:#eaf1ff}
+.state.done{color:#187445;background:#e8f6ed}
+.state.failed{color:#b52a25;background:#fff0ed}
+.state.unknown{color:#85560d;background:#fff4db}
+#sync tr[data-state=active]{background:#f5f9ff;box-shadow:inset 3px 0 #437ae0}
+#sync td small{color:#61746d;font-size:12px}
+#sync td:nth-child(5){font-weight:600}
+#sync .tools select{min-width:105px}
+#runs .reset{float:right;font-size:13px}
+#sync td{vertical-align:middle;overflow-wrap:anywhere}
+#sync td small,#sync code{display:block}#sync details{margin:0}
+#sync td:has(details[open]){background:var(--light)}
+#sync tr:has(details[open]) td:last-child{padding-bottom:9px}
+#sync .source-info{padding:12px 16px;background:#f0f7f2}
+#sync .source-info code{white-space:normal}
+#experiments td:first-child,#versions td:first-child{width:30%}
+tbody tr:hover{background:#f7fbf8}
+@media(max-width:1120px){:root{--rail:180px}aside{padding-inline:10px}nav a{padding-inline:10px}td,th{padding:10px}}
+@media(max-width:990px){
+body{padding:0}aside{inset:0 0 auto;width:100%;position:sticky;padding:10px 16px;max-height:90dvh}
+.brand{padding:0;font-size:18px}#menu{display:block;margin-left:auto;background:#21473b;color:white;border-color:#406757;font:14px system-ui}
+nav{display:none;margin:12px 0 0;grid-template-columns:1fr 1fr}aside.open nav{display:grid}
+section,#cam64{scroll-margin-top:74px}nav a{gap:8px;font-size:14px}
+}
+@media(max-width:800px){
+#sync table,#sync tbody,#sync tr,#sync td{display:block;min-width:0;width:100%}
+#sync tr[hidden]{display:none}#sync thead{display:none}
+#sync tbody tr{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:5px 15px}
+#sync tbody tr[hidden]{display:none}#sync td{width:auto;padding:0;border:0}
+#sync td:first-child,#sync td:nth-child(4){width:100%}#sync td small{display:inline;margin-left:6px}#sync td:nth-child(4){order:5;color:var(--muted)}
+#sync td:last-child{margin-left:auto}#sync td.source-info{width:100%;padding:10px}
+#sync .reset,#sync colgroup{display:none}#sync table{width:100%!important}#sync td:nth-child(6):before{content:"创建 " }
+#sync-query{flex:1;min-width:120px}#sync-count{width:100%}
+}
+@media print{aside{display:none}body{padding:0}}
+
+#sync-rows details code{display:none} #sync #manifest{margin-top:14px} #manifest summary{font-weight:600} #manifest .panel{margin-top:10px}
+.run-meta{display:block;color:#566d61;font-size:13px;font-weight:500;line-height:1.5}
+#sync .source-info code{overflow-wrap:anywhere}
+#sync .source-info code+code{margin-top:4px}
+@media(max-width:800px){#sync tbody tr:has(.source-info){padding:0}}
+
+#leaderboard{--accent:#205e49;font-variant-numeric:tabular-nums}
+#leaderboard h2{margin-bottom:4px}
+#leaderboard .summary-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 12px}
+#leaderboard .summary-list button{text-align:left;padding:14px 18px;border-radius:12px;border-color:var(--line);line-height:1.6}
+#leaderboard button[aria-pressed=true]{background:#153e33;color:white}
+#leaderboard button:hover{border-color:#357965}
+#leaderboard .summary-list strong{font-size:26px;letter-spacing:-.7px;margin-right:10px}
+#leaderboard .summary-list small{display:block;font-size:13px;color:inherit;opacity:.9}
+#leaderboard .summary-list b{float:right;font-size:12px;border:1px solid #88af9c80;border-radius:20px;padding:2px 9px}
+#leaderboard .switches{display:flex;gap:7px;flex-wrap:wrap}
+#leaderboard .switches button{font-size:13px;border-radius:20px}
+#leaderboard h3{font-size:21px;margin:25px 0 5px}
+#leaderboard .sheet{max-height:590px;border-radius:0 0 12px 12px}
+#leaderboard table{border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:13px}
+#leaderboard td,#leaderboard th{padding:11px 10px;vertical-align:middle;text-align:right}
+#leaderboard th{position:sticky;top:0;background:#f3f6f6;z-index:1;color:#4b5c60}
+#leaderboard :is(td,th):nth-child(-n+5){text-align:left}
+#leaderboard td:first-child,#leaderboard th:first-child{text-align:center}
+#leaderboard .metric{background:#f1f3ff;color:#3648aa;font-weight:650}
+#leaderboard th.metric{background:#e5e9ff}
+#leaderboard .ours td{background:#def4e8;color:#104f37;font-weight:650}
+#leaderboard .ours td:first-child{box-shadow:inset 3px 0 #20865c}
+#leaderboard .ref td{background:#f4f6f7;color:#667175}
+#leaderboard .chip{display:inline-block;border-radius:18px;padding:2px 8px;font-size:12px;background:#eff2f5;color:#4d5968}
+#leaderboard .chip.vla{color:#6741a2;background:#f2ebff}
+#leaderboard .chip.world{background:#e4f4ff;color:#165c85}
+#leaderboard .medal{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#392f1f}
+#leaderboard th button{padding:0;border:none;background:none;color:inherit;font-weight:650}
+#leaderboard .tools{background:white;border:1px solid var(--line);border-bottom:none;margin:16px 0 0;border-radius:12px 12px 0 0;padding:12px}
+#leaderboard .tools input{width:185px}
+#leaderboard .tools span{margin-left:auto}
+#leaderboard .muted{font-size:13px}
+#leaderboard .sources{margin-top:10px}
+@media(max-width:850px){#leaderboard .summary-list{grid-template-columns:1fr;gap:6px}#leaderboard .summary-list button{padding:9px 12px}#leaderboard .summary-list strong{font-size:20px;margin-left:10px}#leaderboard .summary-list br{display:none}}
+
+:root{--paper:#f4f6fb;--ink:#18243d;--muted:#617089;--line:#e0e6f0;--green:#3653ac;--light:#edf2ff}
+body{font-family:Inter,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:2040px;padding:0 clamp(18px,3.2vw,64px) 32px}
+aside{background:linear-gradient(164deg,#192947,#121c34 65%,#182340);padding-inline:14px}
+.brand{color:white;letter-spacing:-.6px}
+nav a:before{display:none}nav a{color:#c1cce2;gap:13px;padding:12px 15px;font-size:14px;margin-bottom:4px}
+nav a:hover{background:#26395d}nav a[aria-current]{background:#3958ce;color:white;box-shadow:0 5px 15px #09122a45}
+.ico{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+#menu{background:#29406a;border-color:#496697}
+section{margin:42px 0;--tone:#385acc}
+#sync{--tone:#087e82}#experiments{--tone:#8751bd}#benchmarks{--tone:#bd681a}#runs{--tone:#137aac}#versions{--tone:#684bc3}
+h2{display:flex;align-items:center;gap:11px;font-size:22px;letter-spacing:-.35px;margin-bottom:10px}
+h2 .ico{color:var(--tone);width:35px;height:35px;padding:7px;background:color-mix(in srgb,var(--tone) 10%,white);border-radius:10px}
+button,.tools select,.tools input{border-color:#ced7e7;border-radius:8px;font-size:13px}
+button:hover,select:hover,input:hover{border-color:#7189d2}
+:focus-visible{outline-color:#7393ff}
+.table,.panel{box-shadow:0 4px 14px #182d5905;border-radius:14px}
+th{background:#edf1f9;color:#405374}td{line-height:1.6}
+.run-name{color:#253e72}.run-meta,#sync td small{color:#647592}
+code,summary{color:#4058a2}pre,#sync .source-info{background:#f1f5fc}
+tbody tr:hover{background:#f5f8ff}
+.grip:after{background:#b3c2dc}
+.updated span:not(:last-child),.machine,.verified{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:7px;background:#e5efff;color:#295ba7;font-size:12px}
+.updated{align-items:center;gap:8px;margin-bottom:8px}
+.machine{margin-left:9px;font-weight:600;padding:2px 8px;white-space:nowrap;cursor:help}
+.updated span:nth-child(2),.m1{background:#efe9ff;color:#7546ae}
+#experiments [data-stage=inference] .tag{background:#f0e9ff;color:#7740ab}
+#experiments [data-stage=eval] .tag{background:#dff7ef;color:#087955}
+#manifest{min-height:0}
+#leaderboard{margin-top:26px}
+#leaderboard h2{font-size:25px;margin-bottom:8px}
+#leaderboard h2 .ico{color:#b36505;background:#fff0cb}
+.verified{float:right;margin-top:4px;background:white;color:#51637e;border:1px solid var(--line);border-radius:20px}
+.verified:before,.switches button:before{content:"";display:inline-block;background:#19ae86;width:7px;height:7px;border-radius:50%}
+#leaderboard .summary-list button{--c:#3159cd;--t:#e8efff;--p:#f6f9ff;color:#23334e;background:linear-gradient(115deg,var(--p),white);position:relative;border-radius:16px;border-color:color-mix(in srgb,var(--c) 20%,white);box-shadow:0 3px 8px #19285006;padding:17px 20px}
+#leaderboard .summary-list [data-track=hug]{--c:#804ac8;--t:#f0e6ff;--p:#f9f5ff}
+#leaderboard .summary-list [data-track=sim]{--c:#007d72;--t:#d6f5ee;--p:#effcf8}
+#leaderboard .summary-list button[aria-pressed=true]{color:#23334e;border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 6px 18px #1f347810;background:linear-gradient(120deg,var(--t),var(--p))}
+#leaderboard .summary-list button:hover{border-color:var(--c)}
+#leaderboard .summary-list b{background:var(--t);border:none;color:var(--c);padding:4px 10px}
+.track-name{font-weight:700;display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:8px}
+.track-name .ico{width:28px;height:28px;color:white;background:var(--c);padding:5px;border-radius:8px}
+#leaderboard .summary-list strong{font-size:clamp(27px,2vw,35px);line-height:1.3;color:var(--c)}
+#leaderboard .summary-list small{font-weight:500;margin-top:3px}
+#leaderboard .summary-list small+small{font-weight:400;color:#445773}
+.ratio{display:block;height:4px;background:var(--t);border-radius:6px;margin-top:13px;overflow:hidden}
+.ratio:before{content:"";display:block;width:var(--pct);height:100%;background:var(--c);border-radius:6px}
+.switches button:before{margin-right:7px;background:#ea8a3e;vertical-align:2px}
+.switches button[data-track=non]:before,.switches button[data-track=react]:before{background:#8d6ade}
+#leaderboard .switches button[aria-pressed=true],#leaderboard .locate{background:#3558c9;color:white;border-color:#3558c9}
+#leaderboard .locate .ico{width:16px;margin-right:6px}
+#leaderboard .context{color:var(--muted);font-size:13px}
+#leaderboard .sheet{max-height:clamp(540px,65vh,840px)}
+#leaderboard th{background:#f6f8fc}
+#leaderboard .ours td{background:#e2f8f1;color:#095944}
+#leaderboard .chip:not(.world,.vla){background:#e9efff;color:#385ba3}
+#leaderboard .ref .chip{background:#ebedf2;color:#52627c}
+#leaderboard .sources a{color:#3459bd;text-underline-offset:3px}
+@media(min-width:1700px){#leaderboard table{font-size:14px}#leaderboard td,#leaderboard th{padding:12px 16px}}
+@media(max-width:1200px){#leaderboard .summary-list button{padding:13px}.track-name{font-size:14px}#leaderboard .summary-list b{padding:3px 6px}}
+@media(max-width:990px){aside{padding:10px 16px}nav a{padding:9px 6px}#leaderboard{margin-top:16px}}
+@media(max-width:850px){#leaderboard .summary-list{gap:10px}#leaderboard .summary-list strong{margin:0 6px 0 0;font-size:23px}.track-name{margin-bottom:5px}#leaderboard .summary-list small:first-of-type{display:inline;margin-left:10px}.ratio{margin-top:7px}}
+@media(max-width:600px){.verified{float:none;margin-bottom:9px}#leaderboard .tools{padding:9px}#leaderboard .tools input{width:100%}#leaderboard .tools select{min-width:0;flex:1}.switches button{flex:auto}#leaderboard h2{font-size:21px}#leaderboard .summary-list small{font-size:12px}#leaderboard .summary-list button{padding:12px 14px}#leaderboard .switches button{font-size:12px;padding:7px}#leaderboard .tools span{white-space:nowrap}}
+
+@media(max-width:600px){#leaderboard .tools input{flex:1 0 100%}#leaderboard .tools select{flex:1 1 40%}}
+
+#leaderboard .summary-list [data-track=nuplan]{--c:#b5500e;--t:#ffead2;--p:#fff7ed}
+@media(min-width:851px){#leaderboard .summary-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1580px){#leaderboard .summary-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#leaderboard .dataset-size{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+#leaderboard .dataset-size small{display:block;font-weight:400;opacity:.85;font-size:12px;margin-top:3px}
+
+#leaderboard .training-note{font-size:12px;margin:6px 0 12px}
+#leaderboard .unknown-size{color:#68768d;font-size:12px}
+#leaderboard .dataset-size a{color:#3253b8;text-decoration:underline;text-underline-offset:3px}
+
+</style>
+<style>.online{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:16px;color:#51637e;font-size:13px}.online button{white-space:nowrap;color:#3558c9}#leaderboard{margin-top:14px}</style></head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-leaderboard" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5M18 5h4v2q0 5-5 5M12 14v6M7 21h10"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol><symbol id="i-experiments" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8"/></symbol><symbol id="i-benchmarks" viewBox="0 0 24 24"><path d="M4 19V9h3v10zM11 19V4h3v15zM18 19v-7h3v7z"/></symbol><symbol id="i-runs" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h5M12 7v5l4 2"/></symbol><symbol id="i-versions" viewBox="0 0 24 24"><path d="M6 8v8M18 8v1q0 5-6 5t-6 3M3 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></symbol><symbol id="i-manifest" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v6h5M9 13h6M9 17h5"/></symbol><symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6"/></symbol><symbol id="i-hug" viewBox="0 0 24 24"><path d="M12 2 2.8 7v10L12 22l9.2-5V7zM3 7l9 5 9-5M12 12v10"/></symbol><symbol id="i-sim" viewBox="0 0 24 24"><path d="M4 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M15 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M9 18h8a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h8"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M2 12h4m12 0h4M12 2v4m0 12v4M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></symbol></svg>
+<aside>
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8ddff9"/><path d="M8 25L13 7M24 25L19 7M16 23V19M16 15V12" stroke="#16274b" stroke-width="2.4" stroke-linecap="round"/></svg>DriveSkill<button id="menu" aria-controls="toc" aria-expanded="false">目录 ▾</button></div>
+<nav id="toc" aria-label="页内导航"><a href="#leaderboard"><svg aria-hidden="true" class="ico"><use href="#i-leaderboard"/></svg>排行榜</a><a href="#sync"><svg aria-hidden="true" class="ico"><use href="#i-sync"/></svg>任务与运行记录</a><a href="#experiments"><svg aria-hidden="true" class="ico"><use href="#i-experiments"/></svg>实验总览</a><a href="#benchmarks"><svg aria-hidden="true" class="ico"><use href="#i-benchmarks"/></svg>评测结果</a><a href="#versions"><svg aria-hidden="true" class="ico"><use href="#i-versions"/></svg>版本记录</a></nav></aside>
+<main><div class="online"><span id="lastUpdate">更新于 2026-12-18 17:37 北京时间</span><button id="copyLink">复制当前链接</button></div>
+<section id="leaderboard">
+
+<span class="verified"></span><h2>排行榜</h2>
+<div class="muted">参考排名按各版本单独与公开结果比较，官方提交状态未核实。</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-nuplan" viewBox="0 0 24 24"><path d="M3 12l3-7h12l3 7v6H3zM3 12h18M6 15h2m8 0h2M6 18v2m12-2v2"/></symbol></svg><div class="summary-list"></div>
+<div class="switches"></div>
+<h3></h3><div class="context"></div><div class="muted training-note">训练数据量按所列阶段统计，未合计预训练或外部模型用量。点击带 ↗ 的数字可查看来源。不同单位不直接比较。</div>
+<div class="tools">
+<select aria-label="模型类型"></select><select aria-label="训练方式"></select>
+<input type="search" placeholder="搜索方法或团队" aria-label="搜索方法或团队">
+<button class="locate"><svg aria-hidden="true" class="ico"><use href="#i-pin"/></svg>定位 DriveSkill</button><span class="muted"></span>
+</div>
+<div class="table sheet"><table aria-label="公开分数与本地对照"><thead></thead><tbody></tbody></table></div>
+<div class="sources muted"></div>
+<script>
+(()=>{
+let data={"nav": [["Human Driver Reference", "Reference", "–", "–", 100.0, 100.0, 316.52, 75.15, 100.0, 100.0, 100.0, 100.0], ["PDM-Closed", "Privileged", "–", "CoRL 2023", 88.09, 82.86, 283.53, 84.93, 95.0, 75.0, 81.82, 56.67], ["Argus+", "E2E", "Self-play RL", "arXiv 2026 · 自报", 78.9, 72.9, null, null, null, null, null, null], ["FlexFuser-D1", "E2E", "IL", "GitHub 2026 · 自报", 78.4, 66.9, 193.0, 96.8, 74.3, 51.7, 72.6, 41.1], ["CLoSe-WAM", "World model", "IL", "arXiv 2026 · 自报", 75.78, 60.7, 190.19, 94.28, 65.67, 51.67, 64.24, 43.33], ["GTRS-Dense-V2-99 (SimScale)", "E2E", "Perturbation", "CVPR 2026", 74.25, 64.29, 169.23, 82.07, 65.0, 52.5, 70.91, 53.33], ["TransFuser-K1", "E2E", "IL", "GitHub 2026", 74.22, 58.21, 188.02, 94.28, 64.33, 43.33, 63.34, 38.89], ["GaussPilot", "World model", "IL", "arXiv 2026 · 自报", 71.92, 57.71, 203.9, 93.53, 59.19, 50.83, 60.0, 53.33], ["ChainFlow-VLA", "VLA", "IL", "NeurIPS 2026", 69.98, 56.79, 199.95, 87.3, 58.0, 37.5, 67.58, 38.89], ["SparseDriveV2", "E2E", "IL", "ECCV 2026", 64.54, 51.79, 162.97, 93.75, 53.0, 37.5, 59.09, 40.0], ["GTRS-Dense-V2-99", "E2E", "IL", "arXiv 2025", 64.19, 51.55, 164.3, 95.04, 50.0, 35.0, 59.39, 50.0], ["DrivoR", "E2E", "IL", "CVPR 2026", 63.14, 50.71, 187.74, 87.77, 52.0, 27.5, 58.18, 50.0], ["SimWAM", "World model", "IL", "arXiv 2026", 58.39, 42.5, 157.47, 96.31, 40.0, 35.0, 49.09, 36.67], ["DrivoR (SimScale)", "E2E", "Perturbation", "CVPR 2026", 55.58, 40.36, 185.58, 86.03, 36.0, 20.0, 53.64, 33.33], ["SimWAM-RL", "World model", "RLFT", "arXiv 2026", 54.9, 30.36, 171.23, 81.64, 33.0, 22.5, 30.91, 30.0], ["WorldDrive", "World model", "IL", "NeurIPS 2026", 54.33, 37.5, 151.33, 96.54, 34.0, 20.83, 46.67, 37.78], ["MTDrive-mtGRPO", "VLA", "RLFT", "arXiv 2026", 54.11, 39.17, 255.05, 91.98, 37.0, 17.5, 49.39, 37.78], ["LTF (SimScale)", "E2E", "Perturbation", "CVPR 2026", 54.09, 37.86, 204.52, 95.04, 32.0, 20.0, 46.06, 51.11], ["LTF", "E2E", "IL", "NeurIPS 2024", 53.82, 35.83, 152.0, 96.71, 35.0, 30.0, 39.09, 34.44], ["ReCogDrive-2B-RL", "VLA", "RLFT", "ICLR 2026", 52.23, 30.48, 166.82, 84.79, 27.67, 17.5, 39.39, 24.45], ["AutoVLA", "VLA", "RLFT", "NeurIPS 2025", 50.13, 31.07, 176.93, 64.51, 30.67, 7.5, 40.0, 31.11], ["ReCogDrive-2B-IL", "VLA", "IL", "ICLR 2026", 49.77, 31.07, 158.01, 96.66, 27.0, 20.0, 39.39, 28.89], ["RAP", "E2E", "IL", "ICLR 2026", 49.35, 27.62, 221.18, 47.57, 26.0, 22.5, 35.45, 11.11], ["DiffusionDrive (SimScale)", "E2E", "Perturbation", "CVPR 2026", 49.34, 32.38, 180.99, 96.11, 31.33, 13.33, 38.18, 40.0], ["MTDrive-SFT", "VLA", "IL", "arXiv 2026", 48.53, 32.02, 168.85, 89.88, 28.0, 15.83, 40.61, 35.56], ["DiffusionDrive (BeyondDrive)", "E2E", "Perturbation", "ECCV 2026", 47.06, 25.48, 161.93, 96.3, 20.33, 10.0, 34.24, 31.11], ["DiffusionDrive", "E2E", "IL", "CVPR 2025", 45.74, 27.74, 160.14, 96.6, 24.33, 11.67, 35.76, 31.11], ["DriveVLA-W0", "World model", "IL", "ICLR 2026", 44.14, 28.57, 242.47, 57.81, 26.67, 7.5, 36.36, 34.44], ["DriveLaW", "World model", "IL", "CVPR 2026", 31.07, 2.98, 164.62, 93.84, 1.0, 2.5, 5.76, 0.0], ["DriveSkill B + TOAD", "组合", "—", "本地", 64.8092, 52.142857142857146, 176.77836876224936, 92.7515770609319], ["DriveSkill B + TOAD · S01", "组合", "—", "本地", 66.9013, 53.333333333333336, 176.92112295664535, 94.27309438470729]], "hug": [["VAD", "Command", "—", "py123d", 12.4, 34.8, 7.9, 7.2, 6.5], ["VaVAM-B", "Command", "—", "py123d", 13.4, 26.8, 16.0, 7.5, 4.4], ["LTF", "无导航", "—", "py123d", 20.9, 55.0, 15.9, 9.6, 12.8], ["VaVAM-B + ECO", "Command", "—", "py123d", 25.2, 45.4, 29.4, 17.0, 10.7], ["GTRS-Aug", "无导航", "—", "py123d", 28.9, 74.8, 24.8, 12.6, 14.7], ["UniAD", "Command", "—", "py123d", 29.8, 59.2, 36.5, 18.9, 6.7], ["DrivoR + ECO", "无导航", "—", "py123d", 32.9, 77.0, 32.7, 14.4, 16.1], ["DrivoR", "无导航", "—", "py123d", 33.5, 76.1, 33.3, 16.2, 16.7], ["GTRS-Dense", "无导航", "—", "py123d", 34.4, 75.6, 37.6, 18.3, 12.5], ["LTFv6", "Command", "—", "py123d", 34.9, 74.4, 44.9, 16.9, 5.8], ["ZTRS", "无导航", "—", "py123d", 34.9, 77.4, 35.0, 21.4, 14.3], ["TOAD", "无导航", "—", "py123d", 36.1, 75.9, 41.1, 16.9, 15.3], ["TransFuser-K1", "无导航", "—", "py123d", 34.5, 66.6, 46.3, 19.6, 5.5], ["TransFuser-K1", "Target points", "—", "py123d", 37.2, 73.6, 49.7, 20.8, 5.4], ["FlexFuser-D1-50M", "无导航", "—", "py123d", 38.2, 76.0, 46.5, 20.4, 12.9], ["FlexFuser-D1-50M", "Target points", "—", "py123d", 40.6, 81.8, 48.7, 22.2, 13.4], ["FlexFuser-D1-340M", "无导航", "—", "py123d", 39.4, 78.9, 48.3, 21.9, 11.7], ["FlexFuser-D1-340M", "Target points", "—", "py123d", 42.6, 84.6, 53.1, 23.4, 12.1], ["FlexFuser-D1-120M", "无导航", "—", "py123d", 41.3, 78.7, 52.3, 22.3, 13.3], ["FlexFuser-D1-120M", "Target points", "—", "py123d", 43.3, 84.4, 54.2, 22.6, 14.0], ["Argus+", "Route", "自博弈 RL", "py123d", 52.2, null, null, null, null], ["TerraTransfer++", "Goal", "—", "py123d", 52.8, 79.2, 70.9, 43.5, 13.7], ["Argus", "Route", "自博弈 RL", "py123d", 53.6, 85.7, 65.8, 36.6, 25.7], ["DriveSkill B + TOAD · S04", "组合", "—", "本地", 37.4484, 76.3628, 43.8507, 18.8785, 14.7727], ["DriveSkill B", "独立", "—", "本地", 35.7195, 76.8772, 37.4277, 19.4627, 16.3007], ["DriveSkill B + TOAD", "组合", "—", "本地", 38.5408, 73.5362, 48.4864, 17.1144, 16.1705]], "sim": [["TransFuser", "相机 + LiDAR", "人工示范", "TerraTransfer++", 84.0], ["DRAMA", "相机 + LiDAR", "人工示范", "TerraTransfer++", 85.5], ["VADv2", "相机 + LiDAR", "人工示范", "TerraTransfer++", 86.2], ["DiffusionDrive", "相机 + LiDAR", "人工示范", "TerraTransfer++", 88.1], ["Hydra-MDP++", "相机 + LiDAR", "人工示范", "TerraTransfer++", 91.0], ["Centaur", "相机 + LiDAR", "人工示范", "TerraTransfer++", 92.6], ["DriveSuprim", "相机 + LiDAR", "人工示范", "TerraTransfer++", 93.5], ["UniAD", "相机", "人工示范", "TerraTransfer++", 83.4], ["PARA-Drive", "相机", "人工示范", "TerraTransfer++", 84.0], ["Epona", "相机", "人工示范", "TerraTransfer++", 86.2], ["OneVL", "相机", "人工示范", "TerraTransfer++", 88.4], ["DriveLaW", "相机", "人工示范", "TerraTransfer++", 89.1], ["AutoVLA", "相机", "人工示范", "TerraTransfer++", 89.1], ["DriveVLA-W0", "相机", "人工示范", "TerraTransfer++", 90.2], ["Qwen-Drive-1.0", "相机", "人工示范", "TerraTransfer++", 90.7], ["ReCogDrive", "相机", "人工示范", "TerraTransfer++", 90.8], ["R2SE", "相机", "人工示范", "TerraTransfer++", 91.6], ["iPad", "相机", "人工示范", "TerraTransfer++", 91.7], ["DriveFine", "相机", "人工示范", "TerraTransfer++", 91.8], ["DrivoR-Scale", "相机", "人工示范", "TerraTransfer++", 94.6], ["DriveZero", "相机", "无人工示范", "TerraTransfer++", 94.8], ["DriveZero-Scale", "相机", "无人工示范", "TerraTransfer++", 95.3], ["TerraTransfer++", "相机", "无人工示范", "TerraTransfer++", 95.5], ["DrivoR (+SimScale) + Traffic Element Awareness", "论文", "—", "scime", 95.1], ["ChainFlow-VLA (trainval)", "论文", "—", "scime", 94.8], ["RAP-DINO", "论文", "—", "scime", 93.8], ["DrivoR", "论文", "—", "scime", 93.7], ["FlowR2A (60 proposals)", "论文", "—", "scime", 92.8], ["HybridDriveVLA", "论文", "—", "scime", 92.1], ["SparseDriveV2", "论文", "—", "scime", 92.0], ["DriveFine* (score-based RFT)", "论文", "—", "scime", 91.8], ["CoPhy", "论文", "—", "scime", 91.4], ["BiDrive-RL", "论文", "—", "scime", 91.4], ["IRR-Drive-4B", "论文", "—", "scime", 91.3], ["UNIVERSE", "论文", "—", "scime", 91.0], ["DriveVA", "论文", "—", "scime", 90.9], ["DriveFuture", "论文", "—", "scime", 90.7], ["CoWorld-VLA", "论文", "—", "scime", 90.0], ["LTFv7 (LTF* + BeyondDrive)", "论文", "—", "scime", 89.7], ["DriveDreamer-Policy", "论文", "—", "scime", 89.2], ["MeanFuser", "论文", "—", "scime", 89.0], ["DIVER", "论文", "—", "scime", 88.3], ["DriveSkill A", "继承初始化", "—", "本地", 93.2429], ["DriveSkill B", "独立", "—", "本地", 93.2891]], "od": [["LTF", "SD 路线", "—", "py123d", [20.1, 23.0]], ["ReCogDrive", "SD 路线", "—", "py123d", [21.5, 26.3]], ["DiffusionDrive", "SD 路线", "—", "py123d", [35.9, 41.0]], ["DrivoR", "SD 路线", "—", "py123d", [36.5, 41.4]], ["TransFuser-K1", "SD 路线", "—", "py123d", [43.3, 43.3]], ["SafeDrive", "SD 路线", "—", "py123d", [44.4, 48.9]], ["Argus", "SD 路线", "—", "py123d", [48.8, 47.2]], ["Argus+", "SD 路线", "—", "py123d", [49.0, 53.4]], ["FlexFuser-D1-120M", "SD 路线", "—", "py123d", [54.7, 59.3]], ["FlexFuser-D1-50M", "SD 路线", "—", "py123d", [56.5, 59.0]], ["TransFuser-K1 + Pisco Sour", "SD 路线", "—", "py123d", [59.6, 64.1]], ["FlexFuser-D1-340M", "SD 路线", "—", "py123d", [60.0, 61.0]], ["NaviDrive", "SD 路线", "—", "py123d", [74.4, 78.1]]], "nuplan": [["CQUPT Huixin Jimu", "参赛队", "—", "NVIDIA", 2546, 0.9677428734424156, 1.4628595395461341], ["SymPhi", "参赛队", "—", "NVIDIA", 2552, 0.9751112772407878, 3.553131576669993], ["nuVAIL", "参赛队", "—", "NVIDIA", 2546, 0.9861756252355278, 2.4002330878164324], ["Lucifer AI", "参赛队", "—", "NVIDIA", 2528, 0.9494405274103762, 1.364014939009071], ["tongji_zero", "参赛队", "—", "NVIDIA", 2495, 0.9288786724185893, 1.4722877796609284], ["M-Mark", "参赛队", "—", "NVIDIA", 2495, 0.9288717792616409, 1.4723004875244299], ["Zeron-VLA", "参赛队", "—", "NVIDIA", 2499, 0.9298886545040095, 1.4720391389410816], ["tjnh", "参赛队", "—", "NVIDIA", 2489, 0.9278816920280938, 1.3590068161974014], ["lollipop", "参赛队", "—", "NVIDIA", 2471, 0.926873264168317, 1.1765804253777177], ["Economou-love", "参赛队", "—", "NVIDIA", 2483, 0.9248782746015514, 1.1027064720254407], ["wam-cbf", "参赛队", "—", "NVIDIA", 2496, 0.929876860334348, 1.4720925166617906], ["Team-WAM", "参赛队", "—", "NVIDIA", 2488, 0.9278764526730674, 1.358920908249357], ["py123d-garage (host)", "参赛队", "—", "NVIDIA", 2478, 0.9436893670711212, 0.9813523754369148], ["tree-high", "参赛队", "—", "NVIDIA", 2467, 0.9242096148820076, 1.1760098800270669], ["wam-cbf", "参赛队", "—", "NVIDIA", 2491, 0.9289290789218607, 1.4729762042951198], ["EML", "参赛队", "—", "NVIDIA", 2482, 0.9272855803106158, 1.2633900231297301], ["amanupg", "参赛队", "—", "NVIDIA", 2450, 0.9395450138531828, 0.8406426195988944], ["TerraDrive", "参赛队", "—", "NVIDIA", 2444, 0.9205214764360252, 0.8343575513917416], ["SmartTruck", "参赛队", "—", "NVIDIA", 2443, 0.9245971540244878, 1.1088643011965629], ["메타몽", "参赛队", "—", "NVIDIA", 2455, 0.9395454149831401, 0.8407049426335094], ["Team gh", "参赛队", "—", "NVIDIA", 2444, 0.920532874563358, 0.8343905709724384], ["BlindDrive", "参赛队", "—", "NVIDIA", 2448, 0.9205331231606435, 0.8343650812891885], ["Apex Autonomous", "参赛队", "—", "NVIDIA", 2431, 0.9205169540606173, 0.8343668061393192], ["LESSERAFIM", "参赛队", "—", "NVIDIA", 2348, 0.9249663101978164, 1.096636253189848], ["Team SI", "参赛队", "—", "NVIDIA", 2373, 0.917310272857294, 0.8589342596007266], ["Praise the Sun", "参赛队", "—", "NVIDIA", 2354, 0.9386941382319012, 0.8408783528292157], ["Fyrian-Migu", "参赛队", "—", "NVIDIA", 2017, 0.9127876658136987, 0.7125954453023833], ["New Sol", "参赛队", "—", "NVIDIA", 2007, 0.9140934666414654, 0.6773945400254217], ["Unofficial", "参赛队", "—", "NVIDIA", 1998, 0.9080443781900367, 0.9573291604265742], ["Team VT", "参赛队", "—", "NVIDIA", 1571, 0.8723586232840957, 0.43522189873137446], ["RDY Mobility", "参赛队", "—", "NVIDIA", 1506, 0.8811690370593476, 0.4250923777625421], ["Wj", "参赛队", "—", "NVIDIA", 1496, 0.8519488995703286, 0.22762419210828094], ["UJS IV Squad", "参赛队", "—", "NVIDIA", 1490, 0.9552961578031789, 1.349938190552512], ["YAX_NAM", "参赛队", "—", "NVIDIA", 1496, 0.8518839119259669, 0.2276134470556717], ["Ulsan Alps", "参赛队", "—", "NVIDIA", 1495, 0.8518660102791108, 0.22758871318932453], ["VAIL", "参赛队", "—", "NVIDIA", 1489, 0.8917054620792478, 2.213031481372076], ["OneDrive_", "参赛队", "—", "NVIDIA", 1398, 0.8541384985442403, 0.7237005479834758], ["Host (host)", "参赛队", "—", "NVIDIA", 1349, 0.8164779159707293, 0.2575872102261396], ["ECUST ai lab", "参赛队", "—", "NVIDIA", 1316, 0.8225241019633206, 0.2730085098296526], ["NTUT EVILab GAI Driving", "参赛队", "—", "NVIDIA", 1261, 0.8095157981376558, 0.14551224019458062], ["VF-Team", "参赛队", "—", "NVIDIA", 1213, 0.8979446616758648, 0.5926536575977113], ["ZGCA-TEAM", "参赛队", "—", "NVIDIA", 1168, 0.7965514801059952, 0.6143613828576249], ["mxr", "参赛队", "—", "NVIDIA", 1146, 0.7769515831079349, 0.2678004913001154], ["OpenDriveLab-Org (host)", "参赛队", "—", "NVIDIA", 1147, 0.7777404563043919, 0.2672973850400068], ["Anonymous (host)", "参赛队", "—", "NVIDIA", 1151, 0.7689775167402719, 0.5018621707525024], ["ActWorld-JEPA", "参赛队", "—", "NVIDIA", 1125, 0.8019406341061558, 0.6915554674068952], ["同济-零一自动驾驶团队", "参赛队", "—", "NVIDIA", 1109, 0.7329733975458363, 0.24959616701990042], ["Lao Siji", "参赛队", "—", "NVIDIA", 1095, 0.7969362127099657, 0.5293564826516449], ["MMM", "参赛队", "—", "NVIDIA", 1083, 0.7752352310061777, 0.452420555795284], ["114514", "参赛队", "—", "NVIDIA", 1052, 0.7689649679190455, 0.5077013334763774], ["Team TRY", "参赛队", "—", "NVIDIA", 1058, 0.7289704743354484, 0.30213721900760726], ["Team MeLon", "参赛队", "—", "NVIDIA", 1041, 0.828566713576575, 0.24689509563700812], ["LRP", "参赛队", "—", "NVIDIA", 1008, 0.7412260119502514, 0.4582269671946889], ["ADR", "参赛队", "—", "NVIDIA", 1005, 0.7323299321693929, 0.3987145454508247], ["Everyone's Name Is Two Tokens", "参赛队", "—", "NVIDIA", 1006, 0.7293382520918876, 0.216125673279929], ["STLA-MINES", "参赛队", "—", "NVIDIA", 937, 0.6720123411743505, 0.15451179434589424], ["Team foxhihi", "参赛队", "—", "NVIDIA", 863, 0.5645314959582816, 0.11083131547399327], ["Alpain Autonomy (host)", "参赛队", "—", "NVIDIA", 851, 0.5548335086762655, 0.11344581308394001], ["Valeo.ai (host)", "参赛队", "—", "NVIDIA", 836, 0.6411780392122994, 0.17651747610780086], ["ADWAM", "参赛队", "—", "NVIDIA", 807, 0.6026024426422114, 0.10979716309106761], ["player67", "参赛队", "—", "NVIDIA", 781, 0.5581988057480551, 0.0590912355062724], ["Duo", "参赛队", "—", "NVIDIA", 753, 0.5621868612086202, 0.10718206608355513], ["NaLa", "参赛队", "—", "NVIDIA", 569, 0.293672223013608, 0.04574723680569544], ["DriveSkill B + TOAD · 原生 · 10 场计零", "组合", "—", "本地", null, 0.912877, 0.9424029616674252], ["DriveSkill B + TOAD · 航向修复 · 非官方", "组合", "—", "本地", null, 0.918937, 0.944897565710853]], "pai": [["Unofficial", "参赛队", "—", "NVIDIA", 2748, 0.8324553256710917, 1.5738946782876073], ["Anonymous (host)", "参赛队", "—", "NVIDIA", 2593, 0.808426376917175, 1.0330849431271374], ["VAIL", "参赛队", "—", "NVIDIA", 2534, 0.7958229057329036, 1.77925767080613], ["Lao Siji", "参赛队", "—", "NVIDIA", 2544, 0.7881424643755636, 0.7347113228375498], ["ACM_Lab_D_Team", "参赛队", "—", "NVIDIA", 2430, 0.7549201476801031, 0.8404383260850458], ["Venn Intelligence Foundation", "参赛队", "—", "NVIDIA", 2371, 0.7573238498756519, 0.662895721364064], ["py123d-garage (host)", "参赛队", "—", "NVIDIA", 2319, 0.7504707110614257, 0.6895535983525236], ["UJS IV Squad", "参赛队", "—", "NVIDIA", 2290, 0.7155145595501866, 0.6969400368102422], ["Ulsan Alps", "参赛队", "—", "NVIDIA", 2273, 0.7211853415434583, 0.7387189882055127], ["Fox SRDC", "参赛队", "—", "NVIDIA", 2245, 0.7485541699097208, 0.7750260780956373], ["amanupg", "参赛队", "—", "NVIDIA", 2235, 0.6713097501516229, 0.770548331205221], ["lastGA", "参赛队", "—", "NVIDIA", 2221, 0.6889702563080342, 0.986766485972523], ["Apex Autonomous", "参赛队", "—", "NVIDIA", 2213, 0.6761465029408474, 0.7938130612547528], ["BASICLAB", "参赛队", "—", "NVIDIA", 2211, 0.6439102090870087, 0.6311008394761426], ["Simforge AI", "参赛队", "—", "NVIDIA", 2180, 0.6286870149171045, 0.7092242235220696], ["Green Light Team", "参赛队", "—", "NVIDIA", 2171, 0.6815812034079209, 0.5207090822013596], ["ZYT", "参赛队", "—", "NVIDIA", 2160, 0.6698628060898976, 0.401449458912332], ["team-pisco (host)", "参赛队", "—", "NVIDIA", 2141, 0.7082377626789973, 0.754452183912357], ["Team jongam", "参赛队", "—", "NVIDIA", 2149, 0.5892355630632525, 0.5876102656261049], ["AXE", "参赛队", "—", "NVIDIA", 2128, 0.6775319610049934, 0.5664641145171683], ["maybe a mistake", "参赛队", "—", "NVIDIA", 2087, 0.6561594799510116, 0.5723825712569626], ["Fyrian-Migu", "参赛队", "—", "NVIDIA", 2063, 0.6848100390073836, 0.6359217889326768], ["MobilityLab", "参赛队", "—", "NVIDIA", 2032, 0.5929540192413439, 0.32895534998745674], ["Team Andrew S", "参赛队", "—", "NVIDIA", 2023, 0.5378666583837767, 0.4833764711671908], ["M-Mark", "参赛队", "—", "NVIDIA", 2001, 0.643118847822894, 0.4915893867503387], ["Host (host)", "参赛队", "—", "NVIDIA", 2000, 0.5601755764900682, 0.5666558480430104], ["SmartTruck", "参赛队", "—", "NVIDIA", 1988, 0.6317453102704027, 0.4565981214028923], ["NI_Team", "参赛队", "—", "NVIDIA", 1984, 0.6421182561893916, 0.4761907495609402], ["Team HRI-CMR", "参赛队", "—", "NVIDIA", 1989, 0.5287751704686433, 0.289611822353499], ["Valeo.ai (host)", "参赛队", "—", "NVIDIA", 1967, 0.6042417212181338, 0.5242402449534594], ["Team HogeHoge", "参赛队", "—", "NVIDIA", 1970, 0.5818323323523288, 0.3365779327571587], ["tnt", "参赛队", "—", "NVIDIA", 1952, 0.597514867828232, 0.3835165150879309], ["STLA-MINES", "参赛队", "—", "NVIDIA", 1949, 0.5193999256247973, 0.31913488017844377], ["Team AV SeaBot", "参赛队", "—", "NVIDIA", 1942, 0.6371435280308567, 0.9247490311555967], ["lollipop", "参赛队", "—", "NVIDIA", 1917, 0.6193142171451574, 0.5925982663160787], ["Parachute", "参赛队", "—", "NVIDIA", 1921, 0.5372081736360014, 0.32025807554842156], ["AMC-Drive", "参赛队", "—", "NVIDIA", 1913, 0.6022399925863233, 0.7618319985079951], ["Nexar", "参赛队", "—", "NVIDIA", 1915, 0.5243615665938651, 0.27251775359812475], ["Zeron-VLA", "参赛队", "—", "NVIDIA", 1870, 0.5661535624157547, 0.49920280337249173], ["Team TRY", "参赛队", "—", "NVIDIA", 1865, 0.47249932403244693, 0.29431840005777565], ["Team VSN", "参赛队", "—", "NVIDIA", 1854, 0.509359324066592, 0.46502275289721257], ["KM E2E", "参赛队", "—", "NVIDIA", 1846, 0.4800281827027374, 0.3945659769380265], ["메타몽", "参赛队", "—", "NVIDIA", 1831, 0.4648655715421465, 0.24285456929640975], ["Team foxhihi", "参赛队", "—", "NVIDIA", 1778, 0.42865629324219273, 0.26213725871358834], ["Alpain Autonomy (host)", "参赛队", "—", "NVIDIA", 1767, 0.4491502931650094, 0.27799757236720535], ["EIP", "参赛队", "—", "NVIDIA", 1575, 0.3132625935024794, 0.2056441177993979], ["wam-cbf", "参赛队", "—", "NVIDIA", 1330, 0.16473774133261013, 0.11127845242244906], ["Team AIMM alpha", "参赛队", "—", "NVIDIA", 1176, 0.18355677241413104, 0.10818642487373943], ["Team Alex", "参赛队", "—", "NVIDIA", 1060, 0.18726666859400748, 0.10675553919545452], ["ILoveAlpamayo", "参赛队", "—", "NVIDIA", 1016, 0.16833846337042757, 0.10087634991511754], ["Drosophila NeuroDrive", "参赛队", "—", "NVIDIA", 1022, 0.15504974247348396, 0.08970820563349556]], "nuplanFinal": [["SymPhi", "参赛队", "—", "NVIDIA", 2573, 0.9692818823444445, 1.7662249267692738], ["CQUPT Huixin Jimu", "参赛队", "—", "NVIDIA", 2546, 0.9677383478422033, 1.4629038450348197], ["nuVAIL", "参赛队", "—", "NVIDIA", 2546, 0.9861701877473715, 2.400248615163971], ["Lucifer AI", "参赛队", "—", "NVIDIA", 2513, 0.9454396594196844, 1.03944521116562], ["메타몽", "参赛队", "—", "NVIDIA", 2454, 0.9395465783318391, 0.8406898814755414]], "paiFinal": [["Unofficial", "参赛队", "—", "NVIDIA", 2512, 0.8288911405282652, 1.4997425020617103], ["VAIL", "参赛队", "—", "NVIDIA", 2389, 0.796007190826189, 1.5702133712486808], ["Lao Siji", "参赛队", "—", "NVIDIA", 2353, 0.7858920443314736, 0.7299820734970925]], "checked": {"nav": "12-18 17:23", "hug": "12-18 17:23", "od": "12-18 17:23", "sim": "12-18 17:23", "pai": "12-18 17:23", "nuplan": "12-18 17:23"}};
+const root=document.getElementById("leaderboard"), $=q=>root.querySelector(q);
+const garageLink='<a href="https://github.com/kesai-labs/py123d_garage" target="_blank" rel="noopener">py123d 公开对照</a>';
+
+const tracks={
+nav:["NavSafe-∞","DS SR DE Comfort TC VRUC TV TI","v0.2.0 · 280 场 × 3 个种子。人类与特权策略仅供参考。自报成绩按项目页收录。","https://navsafe-vail.github.io/","项目榜单"],
+hug:["HUGSIM","HD-Score Easy Medium Hard Extreme","Official 436 · 默认 HD-Score。按导航输入分别计入公开配置，排除 345 场、Cam64 和 Realized HD-Score。跨实现仅供参考，模仿学习最优仍待验证。","https://github.com/kesai-labs/py123d_garage#hugsim","py123d · Official 436"],
+sim:["NAVSIM v1","PDMS","NAVTEST · 12,146 场。公开论文选集含不同输入、训练数据和扩增方式，排除特权教师。","https://terra-applied.github.io/TerraTransferPlusPlus/","TerraTransfer++ 结果"],
+nuplan:["AlpaSim · nuPlan","PCS 平均场景分 事故间距","NVIDIA 2026 · 按官方顺序每队取首条，PCS 为 Policy Capability Score。单场冒烟测试不折算为 PCS。","https://huggingface.co/spaces/nvidia/AlpasimE2EClosedLoopChallenge2026/blob/main/leaderboards/nuplan.json","NVIDIA 赛道榜"],
+pai:["AlpaSim · PAI","PCS 平均场景分 事故间距","NVIDIA 2026 · 按官方顺序每队取首条，PCS 为 Policy Capability Score。与 nuPlan 分开计分。","https://huggingface.co/spaces/nvidia/AlpasimE2EClosedLoopChallenge2026/blob/main/leaderboards/pai.json","NVIDIA 赛道榜"],
+non:["Odyssey · 非反应式","RouteDS","非反应式交通 · 100 场 · 项目与 py123d 的 SD 路线结果。","https://github.com/SNU-ADR/Odyssey","项目基线"],
+react:["Odyssey · 反应式","RouteDS","反应式交通 · 100 场 · 项目与 py123d 的 SD 路线结果。","https://github.com/SNU-ADR/Odyssey","项目基线"]
+};
+const nvidia=k=>/^(nuplan|pai)/.test(k);
+function splitOdyssey(){
+["non","react"].forEach((k,i)=>data[k]=data.od.map(r=>[...r.slice(0,4),r[4][i]]));
+}
+const own=r=>r[3]==="本地",ref=r=>["Reference","Privileged"].includes(r[1]);
+splitOdyssey();
+const stamp=k=>data.checked[["non","react"].includes(k)?"od":k.replace("Final","")];
+const pub=k=>data[k].filter(r=>!own(r)&&!ref(r)).sort((a,b)=>nvidia(k)?0:b[4]-a[4]);
+const local=k=>data[k].filter(own).sort((a,b)=>nvidia(k)?0:b[4]-a[4]);
+const scenePool=()=>pub("nuplan").filter(r=>Number.isFinite(r[5])).sort((a,b)=>b[5]-a[5]);
+const rank=(k,r)=>k==="nuplan"?(Number.isFinite(r[5])?1+scenePool().filter(x=>x[5]>r[5]).length:null):nvidia(k)?data[k].indexOf(r)+1:1+pub(k).filter(x=>x[4]>r[4]).length;
+const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const [model,train]=root.querySelectorAll("select"),query=$("input");
+let key,col,dir;
+const buttons={};
+function cards(){
+for(const [k,[name,labels]] of Object.entries(tracks)){
+ const btn=buttons[k]??=document.createElement("button"), scene=k==="nuplan";
+ const idx=scene?5:4,pool=scene?scenePool():pub(k),top=pool[0];
+ const best=local(k).filter(r=>Number.isFinite(r[idx])).sort((a,b)=>b[idx]-a[idx])[0];
+ const main=["nav","hug","sim","nuplan"].includes(k);
+ btn.textContent=name;btn.dataset.track=k;
+ if(main&&best&&top){
+   const scale=scene?100:1, score=best[idx]*scale, leader=top[idx]*scale,gap=leader-score;
+   const label=scene?"平均场景分":labels.split(" ")[0];
+   btn.innerHTML='<b>'+(scene?'均分参考第 ':'参考第 ')+rank(k,best)+' / '+(pool.length+1)+'</b><span class="track-name"><svg class="ico" aria-hidden="true"><use href="#i-'+k+'"/></svg>'+name+'</span><strong>'+score.toFixed(4)+'</strong>'+label+'<small>'+esc(best[0])+'</small><small>'+esc(top[0])+' '+(scene?leader.toFixed(2):leader)+' · '+(Math.abs(gap)<1e-8?'并列':(gap>0?'落后 ':'领先 ')+Math.abs(gap).toFixed(2)+' 分')+'</small>';
+   const bar=document.createElement("span");
+   bar.className="ratio";
+   bar.style.setProperty("--pct",Math.min(100,score/leader*100)+"%");
+   bar.title="本地分数 / 公开首位 "+(score/leader*100).toFixed(1)+"%";
+   btn.append(bar);
+ }
+ if(stamp(k).includes("失败"))btn.append(" · 缓存");
+ btn.onclick=()=>{choose(k);history.replaceState(null,"","#"+k)};
+ if(!btn.isConnected)$(main?".summary-list":".switches").append(btn);
+}
+}
+cards();
+function choose(k){
+ key=k;col=k==="nuplan"?5:nvidia(k)?-1:4;dir=-1;query.value="";
+ for(const id in buttons)buttons[id].setAttribute("aria-pressed",id===k);
+ const [name,labels,note,url,source]=tracks[k], top=pub(k)[0],ours=local(k);
+ $("h3").textContent=name+"  /  "+(k==="nuplan"?"平均场景分":labels.split(" ")[0])+" ↑";
+ $(".verified").textContent="公开数据 · "+stamp(k)+" 北京时间";
+ $(".context").textContent=(ours.length?"": "本地暂无完整赛道成绩。")+note;
+ if(k==="nuplan"&&ours.length){
+   const raw=ours[0],fixed=ours[1];
+   $(".context").textContent="DriveSkill B + TOAD · "+(fixed?"原生 ":"暂定 ")+(raw[5]*100).toFixed(4)+"/100（1,475 场有效，10 场路线异常计零）。"+
+     (fixed?"按记录航向修复 10 场后 "+(fixed[5]*100).toFixed(4)+"/100，覆盖 1,485 场，非官方协议。":"")+
+     "名次按公开队伍平均场景分重排，本地版本分别插入，仅供跨测试集参考。事故间距为有效行驶里程除以越界或有责碰撞事件数。PCS 由官方在隐藏测试集上联合评分，本地公开集结果不参与官方排名。";
+ }
+ $(".sources").innerHTML='来源　<a target="_blank" rel="noopener" href="'+url+'">'+source+'</a>'+(k==="sim"?' · <a href="https://atlas.scime.ai/benchmarks/navsim-v1-navtest" target="_blank" rel="noopener">scime 论文索引</a>':["non","react"].includes(k)?' · '+garageLink:'')+'　·　公开对照 '+pub(k).length+' 项'+(k==="nuplan"?' · 每队取官方顺序首条，均分名次不代表 PCS 排名。':'，首位 '+esc(top[0])+' '+top[4]+'。名次固定按主指标计算，筛选与排序只改变显示。');
+ [model,train].forEach((s,i)=>{
+ const values=[...new Set(pub(k).map(r=>r[i+1]))];
+ s.replaceChildren(new Option(i?"全部训练方式":"全部模型",""));
+ values.forEach(v=>s.add(new Option(v,v)));
+ s.hidden=values.length<2;
+ });
+ $(".locate").hidden=!ours.length;
+ draw();
+}
+// Match only verified variants. Never infer training volume from benchmark size or model name suffixes.
+const trainingSources=[
+ {name:"TransFuser-K1",tracks:["nav","hug","non","react"],amount:"约 1,800 小时",stage:"公开驾驶数据",url:"https://kesai.eu/blog/2026-11-02-py123d-garage/"},
+ {name:"Argus",tracks:["hug","non","react"],amount:"500 万小时仿真",stage:"视觉对齐 25 小时",url:"https://valeoai.github.io/Argus/"},
+ {name:"TerraTransfer++",tracks:["sim","hug"],amount:"183 万帧 + 30 万帧",stage:"nuPlan 对齐 + HUGSIM 域适配",url:"https://arxiv.org/pdf/2610.30319#page=5"}
+];
+function trainingSize(k,r){
+ let value='<span class="unknown-size">未核实</span>';
+ if(ref(r))value="不适用";
+ if(own(r)&&["nav","hug","sim","nuplan"].includes(k)&&/^DriveSkill [AB](?:$| [+] TOAD(?:$| · ))/.test(r[0])){
+   value='<span title="全量适配训练集，未累计其他阶段或外部模型训练数据">85,109 个场景</span><small>DriveSkill 适配训练</small>';
+ }else if(!own(r)){
+   const item=trainingSources.find(x=>x.name===r[0]&&x.tracks.includes(k));
+   if(item)value='<a target="_blank" rel="noopener noreferrer" href="'+item.url+'" title="查看训练数据来源">'+item.amount+' ↗</a><small>'+item.stage+'</small>';
+ }
+ return '<td class="dataset-size">'+value+'</td>';
+}
+function draw(){
+ const labels=tracks[key][1].split(" ");
+ const filter=r=>(!model.value||r[1]===model.value)&&(!train.value||r[2]===train.value)&&r[0].toLowerCase().includes(query.value.trim().toLowerCase());
+ const list=data[key].filter(filter).sort((a,b)=>col===-1&&key==="nuplan"?(rank(key,a)??Infinity)-(rank(key,b)??Infinity):col===-1?Number(own(b))-Number(own(a)):Number(ref(b))-Number(ref(a))||(a[col]==null)-(b[col]==null)||dir*(a[col]-b[col])||b[4]-a[4]);
+ $(".tools span").textContent=list.length+" 条";
+ const single=nvidia(key);
+ if(single)labels[2]="事故间距（公里/次）";
+ const heads=["名次",single?"团队":"方法",key==="hug"?"导航 / 版本":"类型","训练","来源",...labels];
+ $("thead").innerHTML="<tr>"+heads.map((h,i)=>i===1?'<th>'+h+'</th><th class="dataset-size" title="按方法和训练阶段标注，单位沿用原始资料">训练数据量</th>':single&&i>=2&&i<=4?"":single&&i===0?'<th><button data-col="-1">'+(key==="nuplan"?"均分名次":"名次")+'</button></th>':i<5?"<th>"+h+"</th>":'<th class="'+(col===i-1?"metric":"")+'"><button data-col="'+(i-1)+'">'+h+(col===i-1?(dir===-1?" ↓":" ↑"):" ↕")+'</button></th>').join("")+"</tr>";
+ $("thead").querySelectorAll("button").forEach(b=>b.onclick=()=>{const n=+b.dataset.col;dir=n===col?-dir:-1;col=n;draw()});
+ $("tbody").innerHTML=list.map(r=>{
+ const n=rank(key,r),ours=own(r),reference=ref(r);
+ const delta=r[4]-pub(key)[0][4];
+ const diff=ours&&!single?'<small style="display:block;color:inherit">对榜首 '+(delta>0?'+':'')+delta.toFixed(4)+'</small>':'';
+ const badge=reference||n==null||ours&&single&&key!=="nuplan"?"—":ours?"≈ "+n:n<=3?'<span class="medal" style="background:'+["","#f9d875","#dce1e6","#edbe92"][n]+'">'+n+'</span>':n;
+ const info=single?"":'<td><span class="chip '+(r[1]==="VLA"?"vla":r[1]==="World model"?"world":"")+'">'+esc(r[1])+'</span></td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td>';
+ return '<tr class="'+(ours?"ours":reference?"ref":"")+'"><td>'+badge+diff+'</td><td>'+esc(r[0])+'</td>'+trainingSize(key,r)+info+labels.map((_,i)=>{
+ const v=r[4+i],digits=single?[0,4,4][i]:ours&&!i?4:key==="nav"||(ours&&key==="hug")?2:1;
+ if(single&&ours&&i===0&&v==null)return '<td title="需官方隐藏测试集评分">暂无官方分</td>';
+ const extra=single&&ours&&i===1&&v!=null?'<small style="display:block">'+(v*100).toFixed(4)+'/100</small>':'';
+ return '<td class="'+(col===4+i?"metric":"")+'">'+(v==null?"—":v.toFixed(digits))+extra+'</td>';
+ }).join("")+'</tr>';
+ }).join("")||'<tr><td colspan="'+ (heads.length+(single?-2:1)) +'">没有匹配记录</td></tr>';
+ $(".sheet").scrollTop=0;
+}
+model.onchange=train.onchange=query.oninput=draw;
+$(".locate").onclick=()=>{choose(key);$(".ours").scrollIntoView({block:"center",inline:"nearest"})};
+function byHash(){
+ const k=location.hash.slice(1);
+ if(Object.hasOwn(tracks,k))choose(k);
+ else if(!key)choose('nav');
+}
+byHash();
+addEventListener('hashchange',byHash);
+})();
+</script>
+</section>
+
+<section id="sync"><!-- tasks --><h2>任务与运行记录</h2><div class="updated"><span><b>A100</b>　2026-12-18 17:23</span><span><b>零一</b>　2026-12-18 17:23</span><span>北京时间</span></div><p class="muted">运行状态根据日志估计。拖动表头调宽，双击复原。</p><div class="tools"><select id="sync-state" aria-label="运行状态"><option value="all">全部状态</option></select><select aria-label="评测集" id="sync-platform"><option value="all">全部评测集</option><option>AlpaSim</option><option>HUGSIM</option><option>NAVSIM</option><option>NavSafe</option><option>其他</option></select><input type="search" id="sync-query" aria-label="搜索同步实验" placeholder="搜索实验、版本或评测集"><span id="sync-count" class="muted" aria-live="polite"></span></div><div class="table"><table><thead><tr><th scope="col">实验名称</th><th scope="col">状态</th><th scope="col">主机 / 类型</th><th scope="col">最新记录</th><th scope="col">分数</th><th scope="col">创建时间</th><th scope="col">快照</th></tr></thead><tbody id="sync-rows"><tr data-state="done" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM-436 场相机复测 S04-V2.1 B+TOAD-EXP-009-3卡">DriveSkill-HUGSIM-436 场相机复测 S04<span class="run-meta">V2.1 B+TOAD-EXP-009-3卡</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · HUGSIM</small></td><td>436/436 场已汇总<small></small></td><td>HD-Score 37.4484</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM B+TOAD · S04</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim · smoke-实验 03">DriveSkill-AlpaSim · smoke-实验 03</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · AlpaSim</small></td><td>1 场汇总 · 1 次 rollout<small></small></td><td>Scene Score 100.0000</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · smoke</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="unknown" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim-AlpaSim 全量评测 B + TOAD">DriveSkill-AlpaSim-AlpaSim 全量评测 B + TOAD</span></td><td><span class="state unknown" title="缺少近期运行证据">待确认</span></td><td>A100<small>评测 · AlpaSim</small></td><td>待汇总或需检查推理日志<small></small></td><td>—</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim</code><code>状态依据　缺少近期运行证据</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim-单场冒烟测试-V2.1 B+TOAD">DriveSkill-AlpaSim-单场冒烟测试<span class="run-meta">V2.1 B+TOAD</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · AlpaSim</small></td><td>1 场汇总 · 1 次 rollout<small></small></td><td>Scene Score 100.0000</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · smoke</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM Cam64-原始基线 S00-V2.1 B+TOAD-EXP-004">DriveSkill-HUGSIM Cam64-原始基线 S00<span class="run-meta">V2.1 B+TOAD-EXP-004</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · HUGSIM</small></td><td>64 场汇总<small></small></td><td>HD-Score 38.4766</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM Cam64</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM Cam64-提高渲染分辨率 S01-V2.1 B+TOAD-EXP-005">DriveSkill-HUGSIM Cam64-提高渲染分辨率 S01<span class="run-meta">V2.1 B+TOAD-EXP-005</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · HUGSIM</small></td><td>64 场汇总<small></small></td><td>HD-Score 38.8864</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM Cam64</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM Cam64-镜头重映射 S02-V2.1 B+TOAD-EXP-006">DriveSkill-HUGSIM Cam64-镜头重映射 S02<span class="run-meta">V2.1 B+TOAD-EXP-006</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · HUGSIM</small></td><td>64 场汇总<small></small></td><td>HD-Score 38.3935</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM Cam64</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM Cam64-相机位姿对齐 S03-V2.1 B+TOAD-EXP-007">DriveSkill-HUGSIM Cam64-相机位姿对齐 S03<span class="run-meta">V2.1 B+TOAD-EXP-007</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · HUGSIM</small></td><td>64 场汇总<small></small></td><td>HD-Score 38.5033</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM Cam64</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM Cam64-提高有效分辨率 S04-V2.1 B+TOAD-EXP-008">DriveSkill-HUGSIM Cam64-提高有效分辨率 S04<span class="run-meta">V2.1 B+TOAD-EXP-008</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · HUGSIM</small></td><td>64 场汇总<small></small></td><td>HD-Score 39.4415</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM Cam64</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM-436 场独立评测-V2.0 B">DriveSkill-HUGSIM-436 场独立评测<span class="run-meta">V2.0 B</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · HUGSIM</small></td><td>436 场汇总<small></small></td><td>HD-Score 35.7195</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM Official 436</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM-436 场控制搜索-V2.1 B+TOAD-EXP-004">DriveSkill-HUGSIM-436 场控制搜索<span class="run-meta">V2.1 B+TOAD-EXP-004</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · HUGSIM</small></td><td>436 场汇总<small></small></td><td>HD-Score 38.5408</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM Official 436</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="NAVSIM"><td><span class="run-name" title="DriveSkill-NAVSIM NAVTEST-继承初始化-A-EXP-003">DriveSkill-NAVSIM NAVTEST-继承初始化<span class="run-meta">A-EXP-003</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · NAVSIM</small></td><td>12,146 场汇总<small></small></td><td>PDMS 93.2429</td><td>—</td><td><details><summary>详情</summary><code>平台　NAVSIM NAVTEST</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="done" data-platform="NAVSIM"><td><span class="run-name" title="DriveSkill-NAVSIM NAVTEST-独立初始化-V2.0 B-EXP-003">DriveSkill-NAVSIM NAVTEST-独立初始化<span class="run-meta">V2.0 B-EXP-003</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100<small>评测 · NAVSIM</small></td><td>12,146 场汇总<small></small></td><td>PDMS 93.2891</td><td>—</td><td><details><summary>详情</summary><code>平台　NAVSIM NAVTEST</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="failed" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM · official436-pandaset-smoke-HUGSIM 单场测试 B + TOAD-1卡">DriveSkill-HUGSIM · official436-pandaset-smoke-HUGSIM 单场测试 B + TOAD-1卡</span></td><td><span class="state failed" title="任务日志">失败</span></td><td>A100 · 1 卡<small>评测 · HUGSIM</small></td><td>failed<small></small></td><td>—</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM · official436-pandaset-smoke</code><code>状态依据　任务日志</code><code>计划场次　1</code></details></td></tr><tr data-state="done" data-platform="HUGSIM"><td><span class="run-name" title="DriveSkill-HUGSIM · official436-pandaset-smoke-HUGSIM 单场测试 B + TOAD-1卡">DriveSkill-HUGSIM · official436-pandaset-smoke-HUGSIM 单场测试 B + TOAD-1卡</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 1 卡<small>评测 · HUGSIM</small></td><td>completed<small></small></td><td>HD-Score (/100) 100.0000</td><td>—</td><td><details><summary>详情</summary><code>平台　HUGSIM · official436-pandaset-smoke</code><code>状态依据　结果汇总</code><code>计划场次　1</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim · nuplan-dev-smoke-AlpaSim 单场测试 B + TOAD-1卡">DriveSkill-AlpaSim · nuplan-dev-smoke-AlpaSim 单场测试 B + TOAD-1卡</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>completed<small></small></td><td>Scene Score (/100) 100.0000</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev-smoke</code><code>状态依据　结果汇总</code><code>计划场次　1</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim · nuplan-dev5-AlpaSim nuPlan 5 场评测 B + TOAD-1卡">DriveSkill-AlpaSim · nuplan-dev5-AlpaSim nuPlan 5 场评测 B + TOAD-1卡</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>completed<small></small></td><td>Scene Score (/100) 99.7047</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev5</code><code>状态依据　结果汇总</code><code>计划场次　5</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim nuPlan-5 场分段计时-B">DriveSkill-AlpaSim nuPlan-5 场分段计时-B</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>completed<small></small></td><td>Scene Score (/100) 98.7471</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev5</code><code>状态依据　结果汇总</code><code>计划场次　5</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim nuPlan-5 场分段计时-B + TOAD">DriveSkill-AlpaSim nuPlan-5 场分段计时-B + TOAD</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>completed<small></small></td><td>Scene Score (/100) 99.3668</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev5</code><code>状态依据　结果汇总</code><code>计划场次　5</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim nuPlan-5 场串行缩放-B + TOAD">DriveSkill-AlpaSim nuPlan-5 场串行缩放-B + TOAD</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>completed<small></small></td><td>Scene Score (/100) 100.0000</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev5</code><code>状态依据　结果汇总</code><code>计划场次　5</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim nuPlan-5 场四路并行缩放-B + TOAD">DriveSkill-AlpaSim nuPlan-5 场四路并行缩放-B + TOAD</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>completed<small></small></td><td>Scene Score (/100) 99.4171</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev5</code><code>状态依据　结果汇总</code><code>计划场次　5</code></details></td></tr><tr data-state="failed" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim nuPlan-5 场固定采样 · 串行缩放-B + TOAD">DriveSkill-AlpaSim nuPlan-5 场固定采样 · 串行缩放-B + TOAD</span></td><td><span class="state failed" title="任务日志">失败</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>failed<small></small></td><td>—</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev5</code><code>状态依据　任务日志</code><code>计划场次　5</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim nuPlan-5 场固定采样 · 串行缩放-B + TOAD">DriveSkill-AlpaSim nuPlan-5 场固定采样 · 串行缩放-B + TOAD</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>completed<small></small></td><td>Scene Score (/100) 98.1716</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev5</code><code>状态依据　结果汇总</code><code>计划场次　5</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim nuPlan-5 场固定采样 · 并行缩放-B + TOAD">DriveSkill-AlpaSim nuPlan-5 场固定采样 · 并行缩放-B + TOAD</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>completed<small></small></td><td>Scene Score (/100) 98.1062</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev5</code><code>状态依据　结果汇总</code><code>计划场次　5</code></details></td></tr><tr data-state="failed" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim nuPlan-5 场严格确定性 · 串行缩放-B + TOAD">DriveSkill-AlpaSim nuPlan-5 场严格确定性 · 串行缩放-B + TOAD</span></td><td><span class="state failed" title="任务日志">失败</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>failed<small></small></td><td>—</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim · nuplan-dev5</code><code>状态依据　任务日志</code><code>计划场次　5</code></details></td></tr><tr data-state="done" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim nuPlan-全量 1485 场 · 关闭视频-B + TOAD 原版">DriveSkill-AlpaSim nuPlan-全量 1485 场 · 关闭视频-B + TOAD 原版</span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>A100 · 航向修复后 1485/1485<small>评测 · AlpaSim</small></td><td>completed<small></small></td><td>航向修复（非官方）91.8937/100 · 原生 91.2877/100</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim</code><code>状态依据　结果汇总</code></details></td></tr><tr data-state="failed" data-platform="AlpaSim"><td><span class="run-name" title="DriveSkill-AlpaSim-实验 29-1卡">DriveSkill-AlpaSim-实验 29-1卡</span></td><td><span class="state failed" title="任务日志">失败</span></td><td>A100 · 1 卡<small>评测 · AlpaSim</small></td><td>failed<small></small></td><td>—</td><td>—</td><td><details><summary>详情</summary><code>平台　AlpaSim</code><code>状态依据　任务日志</code><code>计划场次　1485</code></details></td></tr><tr data-state="failed" data-platform="NavSafe"><td><span class="run-name" title="DriveSkill-NavSafe-初版对接-V2.1 B+TOAD-2卡">DriveSkill-NavSafe-初版对接<span class="run-meta">V2.1 B+TOAD-2卡</span></span></td><td><span class="state failed" title="任务日志">失败</span></td><td>零一 · 2 卡<small>评测 · NavSafe</small></td><td>failed (1)<small></small></td><td>—</td><td>12-17 11:45</td><td><details><summary>详情</summary><code>平台　NavSafe</code><code>状态依据　任务日志</code><code>创建时间　2026-12-17 11:45</code><code>计划场次　840</code></details></td></tr><tr data-state="stopped" data-platform="NavSafe"><td><span class="run-name" title="DriveSkill-NavSafe-离线 harmonizer-V2.1 B+TOAD-2卡">DriveSkill-NavSafe-离线 harmonizer<span class="run-meta">V2.1 B+TOAD-2卡</span></span></td><td><span class="state stopped" title="火山云截图 · 12 月 18 日">已停止</span></td><td>零一 · 2 卡<small>评测 · NavSafe</small></td><td>scoring_seed_0<small></small></td><td>—</td><td>12-17 11:59</td><td><details><summary>详情</summary><code>平台　NavSafe</code><code>状态依据　火山云截图 · 12 月 18 日</code><code>创建时间　2026-12-17 11:59</code><code>计划场次　840</code></details></td></tr><tr data-state="done" data-platform="NavSafe"><td><span class="run-name" title="DriveSkill-NavSafe-四对并行评分-V2.1 B+TOAD-8卡">DriveSkill-NavSafe-四对并行评分<span class="run-meta">V2.1 B+TOAD-8卡</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>零一 · 8 卡<small>评测 · NavSafe</small></td><td>scored_full · 已生成 840 场汇总<small>日志 12-18 01:29</small></td><td>DS 64.8092</td><td>12-17 18:15</td><td><details><summary>详情</summary><code>平台　NavSafe</code><code>状态依据　结果汇总</code><code>创建时间　2026-12-17 18:15</code><code>最近渲染日志　2026-12-18 01:29</code><code>计划场次　840</code></details></td></tr><tr data-state="done" data-platform="NavSafe"><td><span class="run-name" title="DriveSkill-NavSafe-动态导航评测 S01-V2.1 B+TOAD-8卡">DriveSkill-NavSafe-动态导航评测 S01<span class="run-meta">V2.1 B+TOAD-8卡</span></span></td><td><span class="state done" title="结果汇总">已完成</span></td><td>零一 · 8 卡<small>评测 · NavSafe</small></td><td>scored_full · 已生成 840 场汇总<small>日志 12-18 10:34</small></td><td>DS 66.9013</td><td>12-18 01:48</td><td><details><summary>详情</summary><code>平台　NavSafe</code><code>状态依据　结果汇总</code><code>创建时间　2026-12-18 01:48</code><code>最近渲染日志　2026-12-18 10:34</code><code>计划场次　840</code></details></td></tr><tr data-state="failed" data-platform="其他"><td><span class="run-name" title="DriveSkill-其他-实验 08">DriveSkill-其他-实验 08</span></td><td><span class="state failed" title="任务日志">失败</span></td><td>零一<small>训练 · 其他</small></td><td>failed<small></small></td><td>—</td><td>—</td><td><details><summary>详情</summary><code>平台　其他</code><code>状态依据　任务日志</code></details></td></tr></tbody></table></div>
+<details id="manifest"><summary>运行记录模板</summary><div class="panel">评测集 · 实验名称 · 模型版本 · 运行状态 · 评测范围 · 评分指标 · 创建时间</div></details>
+</section>
+<section id="experiments">
+<h2>训练与方法实验</h2>
+<p class="muted">沿模型来源查训练产物和下游评测。TOAD 和 Cam64 都是推理或评测阶段的变化。</p>
+<div class="tools" aria-label="筛选训练与方法实验">
+<label>阶段 <select id="stage-filter"><option value="all">全部</option><option value="train">训练</option><option value="inference">推理</option><option value="eval">评测</option></select></label>
+<label>搜索 <input id="experiment-query" type="search" placeholder="实验名、版本或权重"></label>
+<span id="experiment-count" class="muted" aria-live="polite">显示 6 条</span>
+</div>
+<div class="table"><table><thead><tr><th scope="col">实验</th><th scope="col">阶段与来源</th><th scope="col">改动与产物</th><th scope="col">下游验证</th></tr></thead><tbody id="experiment-rows">
+<tr data-stage="train"><td><span class="run-name" title="DriveSkill-轨迹表示训练-NavTraj-VAE8">DriveSkill-轨迹表示训练<span class="run-meta">NavTraj-VAE8</span></span></td><td><span class="tag">训练归档</span> · A100</td><td>训练 8 维轨迹表示，选第 195 轮。</td><td>用于 E15、E16 与 B 的轨迹解码</td></tr>
+<tr data-stage="train"><td><span class="run-name" title="DriveSkill-NAVSIM-基础规划器训练-V1.0 E15">DriveSkill-NAVSIM-基础规划器训练<span class="run-meta">V1.0 E15</span></span></td><td><span class="tag">训练归档</span> · A100</td><td>基础 64 候选技能规划器。</td><td><a href="#benchmarks">NAVSIM NAVTEST · 92.8110</a></td></tr>
+<tr data-stage="train"><td><span class="run-name" title="DriveSkill-NAVSIM-LocalReward 续训-V1.1 E16-EXP-001">DriveSkill-NAVSIM-LocalReward 续训<span class="run-meta">V1.1 E16-EXP-001</span></span></td><td><span class="tag">训练归档</span> · A100</td><td>从 E15 加入 LocalReward 续训，选第 16 轮。</td><td><a href="#benchmarks">NAVSIM NAVTEST · 93.1337</a></td></tr>
+<tr data-stage="train"><td><span class="run-name" title="DriveSkill-NAVSIM-方向头与增益头训练-V2.0 B-EXP-002">DriveSkill-NAVSIM-方向头与增益头训练<span class="run-meta">V2.0 B-EXP-002</span></span></td><td><span class="tag">训练归档</span> · A100</td><td>冻结 E16，方向头选第 18 轮，增益头选第 3 轮。</td><td><a href="#benchmarks">NAVSIM NAVTEST · 93.2891；HUGSIM · 35.7195</a></td></tr>
+<tr data-stage="inference"><td><span class="run-name" title="DriveSkill-控制空间搜索-V2.1 B+TOAD-EXP-004">DriveSkill-控制空间搜索<span class="run-meta">V2.1 B+TOAD-EXP-004</span></span></td><td><span class="tag">推理组合</span> · A100 / 零一</td><td>B 权重冻结，推理时用独立 DrivoR 评分器进行 CEM 搜索。</td><td><a href="#benchmarks">HUGSIM · 38.5408</a>；<a href="#runs">NavSafe 运行记录</a></td></tr>
+<tr data-stage="eval"><td><span class="run-name" title="DriveSkill-HUGSIM Cam64-相机适配 S00–S04-V2.1 B+TOAD-EXP-005~008">DriveSkill-HUGSIM Cam64-相机适配 S00–S04<span class="run-meta">V2.1 B+TOAD-EXP-005~008</span></span></td><td><span class="tag">评测完成</span> · A100</td><td>在同一 64 场对照相机设置。S04 相比 S00 提高 0.96482。</td><td><a href="#cam64">查看五组配对成绩</a></td></tr>
+</tbody></table></div>
+</section>
+<section id="benchmarks">
+<h2>评测结果</h2>
+<p class="muted">主机标签表示后续评测安排。历史成绩的实际执行主机见实验任务。</p>
+<div class="tools" aria-label="筛选基准结果">
+<label>评测进度 <select id="benchmark-filter"><option value="all">全部</option><option value="recorded">有归档分数</option><option value="running">有评分运行</option><option value="planned">待适配 / 配置</option></select></label>
+<span id="benchmark-count" class="muted" aria-live="polite">显示 7 条</span>
+</div>
+<div class="table"><table><thead><tr><th scope="col">基准 / 赛道</th><th scope="col">协议 / 指标</th><th scope="col">已核实结果</th><th scope="col">公开榜状态</th></tr></thead><tbody id="benchmark-rows">
+<tr data-state="recorded"><td>NAVSIM v1<span class="machine m1" title="沿用训练期视觉预处理与 NAVTEST 划分">零一</span></td><td>NAVTEST · 12,146 场 · PDMS</td><td>E15 92.8110 → E16 93.1337 → B <strong>93.2891</strong></td><td>本地归档，提交状态未核实</td></tr>
+<tr data-state="recorded"><td>HUGSIM<span class="machine m0" title="记录裁切、标定、控制器和种子">A100</span></td><td>Official 436 · HD-Score</td><td>DrivoR 32.3887 → B 35.7195 → B + TOAD <strong>38.5408</strong></td><td>本地归档，提交状态未核实</td></tr>
+<tr data-state="recorded"><td>HUGSIM Cam64<span class="machine m0" title="子集使用独立相机预设">A100</span></td><td>Official 436 子集 · 64 场 · HD-Score</td><td>S00 38.47665，S04 <strong>39.44147</strong></td><td>内部相机对照</td></tr>
+<tr data-state="running"><td>NavSafe-∞<span class="machine m1" title="记录渲染器、harmonizer、编辑设置和控制器">零一</span></td><td>v0.2.0 · full test · DS</td><td>评分状态见<a href="#sync">实验任务与运行记录</a></td><td>提交状态未核实</td></tr>
+<tr data-state="planned"><td>AlpaSim · nuPlan<span class="machine m0" title="优先适配 gRPC、相机映射、畸变和轨迹坐标">A100</span></td><td>MTGS · 本地公开 navtest</td><td>A100 数据校验通过，待配置渲染与接入 driver</td><td>未核实 DriveSkill 成绩</td></tr>
+<tr data-state="planned"><td>AlpaSim · Physical AI<span class="machine m0" title="使用独立相机协议">A100</span></td><td>PAI · 独立赛道和相机协议</td><td>待适配，归档暂无成绩</td><td>未核实 DriveSkill 成绩</td></tr>
+<tr data-state="planned"><td>Odyssey<span class="machine m1" title="按交互模式分别配置输入与评分">零一</span></td><td>两种交互模式 · RouteDS</td><td>零一待接入，两种协议分别记分</td><td>未核实 DriveSkill 成绩</td></tr>
+</tbody></table></div>
+<details id="cam64"><summary>展开 Cam64 同场对照</summary><div class="table"><table><thead><tr><th scope="col">设置</th><th scope="col">S00 基线</th><th scope="col">S01</th><th scope="col">S02</th><th scope="col">S03</th><th scope="col">S04</th></tr></thead><tbody><tr><td>HD-Score</td><td>38.47665</td><td>38.88641</td><td>38.39355</td><td>38.50333</td><td><strong>39.44147</strong></td></tr></tbody></table></div></details>
+
+</section>
+
+
+<section id="versions"><h2>版本记录</h2><p class="muted">版本按实验用途和执行平台归档。内部路径、提交标识和权重文件已省略。</p><div class="tools" aria-label="按主机筛选"><button type="button" data-filter="all" aria-pressed="true">全部</button><button type="button" data-filter="a100" aria-pressed="false">A100</button><button type="button" data-filter="zeron" aria-pressed="false">零一</button><span class="muted" id="count" aria-live="polite">显示 10 条</span></div>
+<div class="table"><table><thead><tr><th scope="col">版本或实验</th><th scope="col">执行主机</th><th scope="col">归档状态</th><th scope="col">配置与用途</th></tr></thead><tbody>
+<tr data-host="zeron"><td>A100 原版源码与配置导入</td><td>零一</td><td>已归档</td><td>36 项源码、配置和校验文件入库。</td></tr>
+<tr data-host="all"><td><span class="run-name" title="DriveSkill-控制空间搜索-V2.1 B+TOAD-EXP-004">DriveSkill-控制空间搜索<span class="run-meta">V2.1 B+TOAD-EXP-004</span></span></td><td>两地共享基线</td><td>已归档</td><td>冻结 E16、B 组方向头和增益头，TOAD 使用独立评分器。权重按 SHA-256 引用。</td></tr>
+<tr data-host="a100"><td><span class="run-name" title="DriveSkill-HUGSIM-436 场控制搜索-V2.1 B+TOAD-EXP-004">DriveSkill-HUGSIM-436 场控制搜索<span class="run-meta">V2.1 B+TOAD-EXP-004</span></span></td><td>A100</td><td>已归档</td><td>原 HUGSIM 相机预处理。已归档组合版 HD-Score 38.5408。</td></tr>
+<tr data-host="a100"><td><span class="run-name" title="DriveSkill-HUGSIM Cam64-相机适配 S00–S04-V2.1 B+TOAD-EXP-005~008">DriveSkill-HUGSIM Cam64-相机适配 S00–S04<span class="run-meta">V2.1 B+TOAD-EXP-005~008</span></span></td><td>A100</td><td>已归档</td><td>S01–S04 各 64 场。S04 的 HD-Score 为 39.44147。</td></tr>
+<tr data-host="zeron"><td><span class="run-name" title="DriveSkill-NAVSIM NAVTEST-独立初始化-V2.0 B-EXP-003">DriveSkill-NAVSIM NAVTEST-独立初始化<span class="run-meta">V2.0 B-EXP-003</span></span></td><td>零一 · 后续运行</td><td>已归档</td><td>历史 NAVTEST 12,146 场，93.2891 PDMS。正式复跑保留入口、锁定权重和 split。</td></tr>
+<tr data-host="zeron"><td><span class="run-name" title="DriveSkill-NavSafe-初版对接-V2.1 B+TOAD-2卡">DriveSkill-NavSafe-初版对接<span class="run-meta">V2.1 B+TOAD-2卡</span></span></td><td>零一</td><td>已归档</td><td>初版 B + TOAD 对接快照。</td></tr>
+<tr data-host="zeron"><td><span class="run-name" title="DriveSkill-NavSafe-离线 harmonizer-V2.1 B+TOAD-2卡">DriveSkill-NavSafe-离线 harmonizer<span class="run-meta">V2.1 B+TOAD-2卡</span></span></td><td>零一</td><td>已归档</td><td>离线渲染资源和输入校验。</td></tr>
+<tr data-host="zeron"><td><span class="run-name" title="DriveSkill-NavSafe-四对并行评分-V2.1 B+TOAD-8卡">DriveSkill-NavSafe-四对并行评分<span class="run-meta">V2.1 B+TOAD-8卡</span></span></td><td>零一</td><td>已归档</td><td>四对 renderer/policy，种子 0、1、2。</td></tr>
+<tr data-host="a100"><td>AlpaSim nuPlan / MTGS</td><td>A100</td><td>待接入</td><td>491.45 GB 下载校验完成。版本待绑定相机、状态、轨迹适配及单场测试结果。</td></tr>
+<tr data-host="zeron"><td>Odyssey</td><td>零一</td><td>待接入</td><td>分别锁定交互模式、接口版本和数据版本。</td></tr>
+</tbody></table></div>
+
+</section>
+
+
+
+</main>
+<script>
+document.querySelectorAll('#toc a').forEach(a=>{
+ const h=document.querySelector(a.hash+' h2');
+ if(h)h.prepend(a.querySelector('svg').cloneNode(true));
+});
+const buttons = document.querySelectorAll("[data-filter]");
+const rows = [...document.querySelectorAll("tr[data-host]")];
+for (const button of buttons) {
+  button.addEventListener("click", () => {
+    const host = button.dataset.filter;
+    for (const option of buttons) option.setAttribute("aria-pressed", String(option === button));
+    for (const row of rows) row.hidden = host !== "all" && ![host, "all"].includes(row.dataset.host);
+    document.getElementById("count").textContent = "显示 " + rows.filter(row => !row.hidden).length + " 条";
+  });
+}
+
+function bindTableFilter(bodyId, selectId, attr, countId, searchId) {
+  const tableRows = [...document.getElementById(bodyId).rows];
+  const select = document.getElementById(selectId);
+  const state = bodyId === "sync-rows" ? document.getElementById("sync-state") : null;
+  if(state) {
+    for(const [key,label] of Object.entries({active:"运行中",done:"已完成",failed:"失败",stopped:"已停止",unknown:"待确认"})){
+      const count=tableRows.filter(row=>row.dataset.state===key).length;
+      state.add(new Option(label+" ("+count+")",key));
+    }
+    state.onchange=update;
+  }
+  const search = searchId ? document.getElementById(searchId) : null;
+  function update() {
+    const terms = search ? search.value.trim().toLowerCase().split(/\s+/) : [];
+    for (const row of tableRows) {
+      row.hidden = (state && state.value !== "all" && row.dataset.state !== state.value) || (select.value !== "all" && row.dataset[attr] !== select.value) ||
+                   !terms.every(q => (row.textContent + " " + (row.querySelector(".run-name")?.title || "")).toLowerCase().includes(q));
+      if(row.hidden) row.querySelectorAll("details[open]").forEach(d=>d.open=false);
+    }
+    const visible = tableRows.filter(row => !row.hidden).length;
+    document.getElementById(countId).textContent = visible ? "显示 " + visible + " 条" : "没有匹配记录";
+  }
+  select.addEventListener("change", update);
+  if (search) search.addEventListener("input", update);
+  update();
+}
+bindTableFilter("experiment-rows", "stage-filter", "stage", "experiment-count", "experiment-query");
+bindTableFilter("benchmark-rows", "benchmark-filter", "state", "benchmark-count");
+const menu = document.getElementById("menu");
+const rail = menu.closest("aside");
+const links = [...rail.querySelectorAll("nav a")];
+const targets = links.map(link => document.querySelector(link.hash));
+function setMenu(open) {
+  rail.classList.toggle("open", open);
+  menu.setAttribute("aria-expanded", String(open)); requestAnimationFrame(trackSection);
+}
+menu.onclick = () => setMenu(!rail.classList.contains("open"));
+document.addEventListener("click", event => {
+  if (!menu.contains(event.target)) setMenu(false);
+});
+document.addEventListener("keydown", event => {
+  if(event.key === "Escape" && rail.classList.contains("open")) {setMenu(false);menu.focus()}
+});
+function trackSection() {
+  const edge = menu.offsetWidth ? 96 : 40;
+  let active = 0;
+  targets.forEach((el,i) => {if (el.getBoundingClientRect().top <= edge) active=i});
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight-2) {
+    active = targets.length - 1;
+  }
+  links.forEach((link,i) => {
+    if(i===active) link.setAttribute("aria-current","location");
+    else link.removeAttribute("aria-current");
+  });
+  menu.textContent = links[active].textContent + (rail.classList.contains("open") ? "  ▴" : "  ▾");
+}
+window.addEventListener("scroll", trackSection,{passive:true});
+window.addEventListener("resize", trackSection);
+window.addEventListener("load", trackSection);
+rail.addEventListener("click",()=>requestAnimationFrame(trackSection));
+bindTableFilter("sync-rows","sync-platform","platform","sync-count","sync-query");
+for(const detail of document.querySelectorAll("#sync-rows details")){
+  const tr=detail.closest("tr");
+  detail.addEventListener("toggle",()=>{
+    if(detail.open){
+      const extra=document.createElement("tr");
+      const cell=extra.insertCell();
+      cell.colSpan=tr.cells.length;
+      cell.className="source-info";
+      cell.append(...[...detail.querySelectorAll("code")].map(el=>el.cloneNode(true)));
+      tr.after(extra);
+    } else if (tr.nextElementSibling?.querySelector(".source-info")) tr.nextElementSibling.remove();
+  });
+}
+function resizeTable(id, base, minimum) {
+  const section=document.getElementById(id), table=section.querySelector("table");
+  const group=document.createElement("colgroup");
+  table.prepend(group);
+  const cols=base.map(()=>group.appendChild(document.createElement("col")));
+  const key="driveskill.widths.v1."+id;
+  let saved=base.map(()=>null);
+  try {
+    const data=JSON.parse(localStorage.getItem(key));
+    if(Array.isArray(data)&&data.length===base.length) saved=data;
+  } catch {}
+  function layout(){
+    const spare=Math.max(0,table.parentElement.clientWidth-base.reduce((a,b)=>a+b,0));
+    let total=0;
+    cols.forEach((col,i)=>{
+      const size=Number.isFinite(saved[i]) ? Math.min(1200,Math.max(minimum[i],saved[i])) : base[i]+Math.round(spare*base[i]/base.reduce((a,b)=>a+b,0));
+      col.style.width=size+"px";
+      total+=size;
+      table.rows[0].cells[i].lastElementChild.setAttribute("aria-valuenow",size);
+    });
+    table.style.width=total+"px";
+  }
+  function save(){
+    try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
+    layout();
+  }
+  [...table.rows[0].cells].forEach((th,i)=>{
+    const grip=document.createElement("span");
+    grip.className="grip";
+    grip.tabIndex=0;
+    grip.title="拖动调整列宽 · 双击恢复 · 左右键微调";
+    grip.setAttribute("role","separator");
+    grip.setAttribute("aria-orientation","vertical");
+    grip.setAttribute("aria-label",th.textContent+"列宽");
+    grip.setAttribute("aria-valuemin",minimum[i]);
+    grip.setAttribute("aria-valuemax",1200);
+    th.append(grip);
+    grip.onpointerdown=e=>{
+      if(e.button!==0)return;
+      e.preventDefault();
+      const x=e.clientX, start=th.offsetWidth;
+      grip.setPointerCapture(e.pointerId);
+      grip.classList.add("drag");
+      grip.onpointermove=event=>{
+        saved[i]=Math.round(start+event.clientX-x);
+        layout();
+      };
+      grip.onlostpointercapture=()=>{
+        grip.onpointermove=null;
+        grip.classList.remove("drag");
+        save();
+      };
+    };
+    grip.ondblclick=()=>{saved[i]=null;save()};
+    grip.onkeydown=e=>{
+      if(!["ArrowLeft","ArrowRight","Home"].includes(e.key))return;
+      e.preventDefault();
+      saved[i]=e.key==="Home"?null:th.offsetWidth+(e.key==="ArrowLeft"?-10:10);
+      save();
+    };
+  });
+  const reset=document.createElement("button");
+  reset.className="reset";
+  reset.textContent="重置列宽";
+  reset.onclick=()=>{saved.fill(null);save()};
+  if(id==="sync")section.querySelector(".tools").append(reset);
+  else section.prepend(reset);
+  new ResizeObserver(layout).observe(table.parentElement);
+  layout();
+}
+resizeTable("sync",[310,94,130,188,155,126,82],[150,88,108,106,94,90,70]);
+function openTaskAnchor(){
+ if(location.hash==="#runs"){
+   const select=document.getElementById("sync-platform");
+   if([...select.options].some(o=>o.value==="NavSafe")){
+     select.value="NavSafe";
+     document.getElementById("sync-state").value="all";
+     document.getElementById("sync-query").value="";
+     select.dispatchEvent(new Event("change"));
+   }
+   document.getElementById("sync").scrollIntoView();
+ }else if(location.hash==="#manifest"){
+   document.getElementById("manifest").open=true;
+ }
+}
+window.addEventListener("hashchange",openTaskAnchor);
+openTaskAnchor();
+</script>
+<script>const revision=1797586656030;
+const copyLink=document.getElementById("copyLink");
+copyLink.onclick=async()=>{
+ const u=new URL(location.href);
+ const active=document.querySelector('#toc [aria-current="location"]');
+ if(location.protocol==="file:")u.href="https://cuiyx1720.github.io/driveskill-dashboard/";u.hash=active?.hash==="#leaderboard"?document.querySelector('[data-track][aria-pressed=true]')?.dataset.track:active?.hash||"leaderboard";
+ try{await navigator.clipboard.writeText(u.href);copyLink.textContent="已复制";setTimeout(()=>copyLink.textContent="复制当前链接",1800)}
+ catch{prompt("复制链接",u.href)}
+};
+async function refreshPublished(){
+ if(document.hidden||location.protocol==='file:')return;
+ if(Date.now()-revision>2100000)document.getElementById('lastUpdate').title='最近一次更新已超过 35 分钟';
+ try{
+ const res=await fetch('./index.html',{cache:'no-store'});
+ if(!res.ok||Number((await res.text()).match(/const revision=(\d+);/)?.[1]||0)<=revision)return;
+ if(document.activeElement.matches('input,select')||document.querySelector('details[open]'))return;
+ const controls=[...document.querySelectorAll('select,input')].map(el=>el.value);
+ sessionStorage.setItem('boardView',JSON.stringify([controls,scrollY,document.querySelector('.sheet').scrollTop]));
+ location.reload();
+ }catch{}
+}
+const previousView=sessionStorage.getItem('boardView');
+if(previousView){
+ sessionStorage.removeItem('boardView');
+ const [values,y,top]=JSON.parse(previousView);
+ document.querySelectorAll('select,input').forEach((el,i)=>{
+  if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===values[i]))return;
+  el.value=values[i];el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input'));
+ });
+ addEventListener('load',()=>requestAnimationFrame(()=>{window.scrollTo(0,y);document.querySelector('.sheet').scrollTop=top}));
+}
+setInterval(refreshPublished,60000);
+addEventListener('visibilitychange',refreshPublished);
+</script></body>
+</html>
