@@ -2,7 +2,7 @@
 <style>
 :root{--foreground:#18293d;--background:#fff;--muted:#66768a;--line:#dce4eb;--brand:#08685e;--fill:#e5f5ef}
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:var(--foreground);font:14px/1.5 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}header{background:#10273a;color:white;padding:17px 3%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}header b{font-size:19px;letter-spacing:.4px}header small{color:#bcd8e5}main{max-width:1610px;margin:auto;display:grid;grid-template-columns:278px minmax(0,1fr);gap:18px;padding:20px}section,aside{background:white;padding:18px;border:1px solid var(--line);border-radius:14px;min-width:0}aside{align-self:start;position:sticky;top:12px}article{min-width:0;display:grid;gap:14px}h2,h3,p{margin:0}h2{font-size:20px}h3{font-size:16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}.stack{display:grid;gap:12px;min-width:0}.muted,small{color:var(--muted);font-size:12px}button,select,input{font:inherit;color:inherit;max-width:100%;accent-color:var(--brand)}button,select,input[type=search]{padding:7px 10px;border:1px solid #cfd9e2;border-radius:8px;background:white}button,select,input[type=range]{cursor:pointer}button:hover{background:#f1f7fa}button:disabled{opacity:.45;cursor:default}button.active,.primary{background:var(--brand);color:white;border-color:var(--brand)}.wide,input[type=range]{width:100%}.scene{text-align:left;display:block;width:100%;margin:6px 0;border-color:transparent;padding:10px}.scene.on{background:var(--fill);border-color:#86cabb}.scene small{display:block;overflow-wrap:anywhere}.gain{color:#087969}.loss{color:#b54727}.badge{background:var(--fill);color:var(--brand);padding:4px 9px;border-radius:6px;font-weight:600}.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.numbers div{background:#f3f7fa;padding:10px 14px;border-radius:9px}.numbers b{display:block;font-size:23px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.legend label{cursor:pointer;white-space:nowrap}.legend{gap:13px}svg{display:block;width:100%;height:320px;background:#fbfcfe;border-radius:10px}svg text{font-size:11px;fill:#5d7086}.line{display:flex;height:21px;position:relative;cursor:crosshair}.line i{flex:1;min-width:0}.line b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#0e1e2d;box-shadow:0 0 0 1px white}.trace{display:grid;grid-template-columns:44px 1fr;gap:9px;align-items:center}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;white-space:nowrap}td,th{padding:8px 9px;border-bottom:1px solid #e8edf1}th{font-weight:500;color:#617186;background:#f6f8fa}th:first-child,td:first-child,td:last-child,th:last-child{text-align:left}tr.focus{background:#e5f5ef}.note{background:#fff6e4;padding:10px 14px;border-radius:8px;font-size:13px;color:#7e5015}.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px}.filters>*{min-width:0}.sep{height:1px;background:var(--line);margin:4px 0}.pill{padding:3px 8px;border:1px solid #568198;border-radius:20px;font-size:12px;color:#d1e7f1}#title{overflow-wrap:anywhere}#stats{font-weight:550}.range{flex:1;min-width:160px}#sceneList{max-height:60vh;overflow:auto}#pick{font-size:15px}.metric{height:5px;background:#e4eaef;border-radius:4px;margin-top:4px}.metric i{display:block;height:100%;border-radius:4px}footer{padding:4px 10px 18px} @media(max-width:960px){main{grid-template-columns:1fr;padding:10px}aside{position:static}#sceneList{display:flex;max-height:none;gap:6px}.scene{min-width:200px}.filters{grid-template-columns:1fr 1fr}section,aside{padding:12px}.numbers{grid-template-columns:repeat(2,1fr)}svg{height:245px}header{gap:8px}}
-#ab-review{max-width:1610px;margin:14px auto 0;padding:0 20px;overflow-wrap:anywhere}#ab-review summary{cursor:pointer;padding:13px 16px;background:#e5f5ef;border:1px solid #b5ded2;border-radius:12px;color:#07594f}#ab-review summary span{display:inline-block;margin-left:8px;text-decoration:underline}#ab-review section{margin-top:8px}#ab-review b,#ab-review a{color:#08685e}#ab-review p{line-height:1.8}#ab-review table{min-width:640px}#ab-review .scroll{min-width:0;overflow:auto}@media(max-width:960px){#ab-review{padding:0 10px}}#ab-review .ab-hit{color:#bd461f}#ab-scenes .scroll{max-height:450px}#ab-scenes thead{position:sticky;top:0;background:#edf3f6}#ab-review table{min-width:850px}#ab-review td,#ab-review th{white-space:nowrap}#ab-review #ab-overall tbody tr:nth-child(6){background:var(--fill)}#ab-review details>summary{margin:4px 0}#viewport{height:clamp(340px,48vh,580px);position:relative;border-radius:12px;overflow:hidden;background:#f6f9fc;border:1px solid #d9e3ea}#viewport>*{position:absolute;inset:0;width:100%;height:100%;background:transparent}#chart{touch-action:none;cursor:grab}#chart:active{cursor:grabbing}#chart text{font:12px system-ui;fill:#32455a;paint-order:stroke;stroke:#fff;stroke-width:3px}#layers label{font-size:13px;font-weight:600}#layers input{vertical-align:middle}#layers label:first-child{color:#387e83}#layers label:nth-child(2){color:#536985}#layers label:last-child{color:#b84b0b}#legend[hidden]{display:none}#profiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#profiles button{color:var(--ink);padding:6px 2px;border-top:3px solid var(--ink);font-size:12px}#profiles button[aria-pressed=true]{outline:2px solid var(--ink);background:#f5f8ff}#profiles svg{height:64px;background:transparent}#profiles small{font-size:11px;white-space:normal}#layers label:last-of-type{color:#b84b0b}@media(max-width:1100px){#profiles{grid-template-columns:repeat(4,minmax(0,1fr))}}</style>
+#ab-review{max-width:1610px;margin:14px auto 0;padding:0 20px;overflow-wrap:anywhere}#ab-review summary{cursor:pointer;padding:13px 16px;background:#e5f5ef;border:1px solid #b5ded2;border-radius:12px;color:#07594f}#ab-review summary span{display:inline-block;margin-left:8px;text-decoration:underline}#ab-review section{margin-top:8px}#ab-review b,#ab-review a{color:#08685e}#ab-review p{line-height:1.8}#ab-review table{min-width:640px}#ab-review .scroll{min-width:0;overflow:auto}@media(max-width:960px){#ab-review{padding:0 10px}}#ab-review .ab-hit{color:#bd461f}#ab-scenes .scroll{max-height:450px}#ab-scenes thead{position:sticky;top:0;background:#edf3f6}#ab-review table{min-width:850px}#ab-review td,#ab-review th{white-space:nowrap}#ab-review #ab-overall tbody tr:nth-child(6){background:var(--fill)}#ab-review details>summary{margin:4px 0}#viewport{height:clamp(340px,48vh,580px);position:relative;border-radius:12px;overflow:hidden;background:#f6f9fc;border:1px solid #d9e3ea}#viewport>*{position:absolute;inset:0;width:100%;height:100%;background:transparent}#chart{touch-action:none;cursor:grab}#chart:active{cursor:grabbing}#chart text{font:12px system-ui;fill:#32455a;paint-order:stroke;stroke:#fff;stroke-width:3px}#layers label{font-size:13px;font-weight:600}#layers input{vertical-align:middle}#layers label:first-child{color:#387e83}#layers label:nth-child(2){color:#536985}#layers label:last-child{color:#b84b0b}#legend[hidden]{display:none}#profiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#profiles button{color:var(--ink);padding:6px 2px;border-top:3px solid var(--ink);font-size:12px}#profiles button[aria-pressed=true]{outline:2px solid var(--ink);background:#f5f8ff}#profiles svg{height:64px;background:transparent}#profiles small{font-size:11px;white-space:normal}#layers label:last-of-type{color:#b84b0b}@media(max-width:1100px){#profiles{grid-template-columns:repeat(4,minmax(0,1fr))}}#bestFixed{background:#fffaec;border:1px solid #e5c785;color:#89530b;font-weight:700}#bestFixed[aria-pressed=true]{background:#89530b;color:white}#legend .winner{background:#fff3ce;color:#79511d;border-radius:6px;padding:3px 5px;font-weight:700}</style>
 <header><b>DriveSkill</b><span>Adapt B　/　轨迹调试台</span><span class="pill">HUGSIM · 离线快照</span><small>8 场景　56 次闭环　536 帧原策略决策</small></header>
 <details id="ab-review">
 <summary>HUGSIM 全量复评完成　<b>436 场 × 7 组 · 3,052 / 3,052</b>　原 Adapt 42.2054 · 事后 Oracle 52.2873　<span>查看分组、碰撞和逐场统计</span></summary>
@@ -45,7 +45,7 @@
 <button id="csv">导出筛选场景的逐帧 CSV</button></aside>
 <article id="work">
 <section class="stack"><div class="row between"><h2 id="title"></h2><span class="badge">实测闭环 · HD-Score</span></div><div id="numbers" class="numbers"></div>
-<div class="row between"><div class="row"><button id="plan">当前规划</button><button id="world">实际行驶</button></div><div class="row"><button id="solo">只看当前档</button><button id="pair">只看 B 与最佳固定档</button></div></div>
+<div class="row between"><div class="row"><button id="plan">当前规划</button><button id="world">实际行驶</button></div><div class="row"><button id="bestFixed" aria-pressed="false" title="按本场五个固定档的实测 HD 选取，切换场景时自动跟随。再次点击恢复叠加。">本场最优</button><button id="solo">只看当前档</button><button id="pair">只看 B 与最佳固定档</button></div></div>
 <div class="row between"><div class="row"><label for="follow">实测环境</label><select id="follow"></select><span id="actors" class="badge"></span></div>
 <div class="row"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="fit">重置视窗</button></div></div>
 <label id="compareLabel"><input type="checkbox" id="compare" checked> 叠加各策略同刻计划（不同自车状态），非共同状态反事实候选</label><div class="row legend" id="legend"></div>
@@ -72,7 +72,8 @@ const C={"kitti360/0000_10320_10520_easy_00":{"origin":[10.0,-0.0,1.6,3.0,-0.0],
 const $=id=>document.getElementById(id),keys=Object.keys(D),names=['−1','−0.5','0','+0.5','+1','Adapt B','关闭风险筛选'],modes=['m1','m05','zero','p05','p1','native','no_risk'],colors=['#175be2','#009585','#44516b','#e28100','#dc2453','#752eb5','#85522d'];
 let k=keys[1],i=0,actual=true,timer=null,show=names.map(()=>true),visible=[],replay={},pair=false;
 const dot=n=>'<i class="dot" style="background:'+colors[n]+'"></i>',num=x=>x.toFixed(2),sign=x=>(x>0?'+':'')+num(x),gain=()=>+$('threshold').value/1000;
-const best=q=>D[q][2].slice(0,5).indexOf(Math.max(...D[q][2].slice(0,5))),gap=q=>100*(F[q][0][modes[best(q)]]-F[q][0].native);
+let autoBest=false;
+const best=q=>modes.slice(0,5).reduce((a,m,n)=>F[q][0][m]>F[q][0][modes[a]]?n:a,0),gap=q=>100*(F[q][0][modes[best(q)]]-F[q][0].native);
 const choose=r=>[0,1,3,4].filter(n=>r[1][n]>0&&r[2][n]>gain()&&r[4][n]&&(!$('risk').checked||r[3][n])).sort((a,b)=>r[2][b]-r[2][a])[0]??2;
 const changes=q=>replay[q].filter((x,j)=>x!==D[q][1][j]).length;
 const dataset=q=>q.split('/')[0],difficulty=q=>q.includes('_easy_')?'Easy':'Extreme';
@@ -199,7 +200,7 @@ function profiles(mask){
  $('profiles').innerHTML=curves.map((arr,n)=>{
  const shown=actual||$('compare').checked?mask[n]:n===active();
  const p=arr.at(-1),col=colors[n],points=arr.map(([x,y])=>X(x)+','+Y(y)).join(' ');
- return '<button data-a="'+n+'" style="--ink:'+col+';opacity:'+(shown?1:.55)+'" aria-pressed="'+(active()===n)+'"><b>'+names[n]+'</b><svg viewBox="0 0 160 68"><path stroke="#dee5ef" d="M8 '+Y(0)+'H152"/><polyline fill="none" stroke="'+col+'" points="'+points+'" stroke-width="2.5"/>'+(p?'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" fill="'+col+'" r="3"/>':'')+'</svg><small>'+(p?num(p[0])+' / '+num(p[1]):'已结束')+'</small></button>'
+ return '<button data-a="'+n+'" style="--ink:'+col+';opacity:'+(shown?1:.55)+'" aria-pressed="'+(active()===n)+'"><b>'+(n===best(k)?'★ ':'')+names[n]+'</b><svg viewBox="0 0 160 68"><path stroke="#dee5ef" d="M8 '+Y(0)+'H152"/><polyline fill="none" stroke="'+col+'" points="'+points+'" stroke-width="2.5"/>'+(p?'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" fill="'+col+'" r="3"/>':'')+'</svg><small>'+(p?num(p[0])+' / '+num(p[1]):'已结束')+'</small></button>'
  }).join('');
  $('profileLabel').textContent=(actual?'实驶全程 · 初始自车坐标':'当前规划 · 各自车身坐标')+'　末点 X / Y（米） · 小图统一分轴缩放，点击切换实测环境'
 }
@@ -217,7 +218,7 @@ chart.onwheel=e=>{e.preventDefault();const r=chart.getBoundingClientRect();zoom(
 chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,view.x,view.y]};
 chart.onpointermove=e=>{if(!drag)return;view.x=drag[2]-(e.clientX-drag[0])/view.scale;view.y=drag[3]+(e.clientY-drag[1])/view.scale;render()};
 chart.onlostpointercapture=()=>drag=null;
-$('follow').onchange=()=>{show[active()]=true;pair=false;go(i)};
+$('follow').onchange=()=>{autoBest=false;show[active()]=true;pair=false;go(i)};
 $('layers').onchange=()=>render();
 
 
@@ -249,6 +250,12 @@ $('layers').onchange=()=>render();
 function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
 function limit(){return C[k].arms[modes[active()]].length-1}
 function go(x){stop();i=Math.max(0,Math.min(limit(),x));render()}
+$('bestFixed').onclick=()=>{
+  autoBest=!autoBest;solo=autoBest;pair=false;show.fill(true);
+  if(autoBest)$('follow').value=best(k);
+  else $('compare').checked=true;
+  go(i)
+ };
 function refresh(){
  stop();for(const q of keys)replay[q]=F[q][1].map(choose);
  const cond=$('condition').value,sort=$('sort').value;
@@ -257,21 +264,24 @@ function refresh(){
  $('found').textContent='匹配 '+visible.length+' / 8 场　·　'+visible.reduce((n,q)=>n+changes(q),0)+' 帧改选';
  $('work').style.display=visible.length?'grid':'none';$('empty').hidden=!!visible.length;$('csv').disabled=!visible.length;
  if(visible.length&&!visible.includes(k)){k=visible[0];i=0}
+ if(autoBest)$('follow').value=best(k);
  $('sceneList').replaceChildren();
- for(const q of visible){const b=document.createElement('button');b.className='scene'+(q===k?' on':'');b.innerHTML='<div class="row between"><b>'+title(q)+'</b><b class="'+(gap(q)>0?'loss':'gain')+'">'+sign(gap(q))+'</b></div><small>'+q.split('/')[1]+'</small><small>'+D[q][1].length+' 帧 · 改选 '+changes(q)+' 帧</small>';b.onclick=()=>{k=q;i=0;refresh()};$('sceneList').append(b)}
+ for(const q of visible){const b=document.createElement('button');b.className='scene'+(q===k?' on':'');b.innerHTML='<div class="row between"><b>'+title(q)+'</b><b class="'+(gap(q)>0?'loss':'gain')+'">'+sign(gap(q))+'</b></div><small>'+q.split('/')[1]+'</small><small>'+D[q][1].length+' 帧 · 最优 c = '+names[best(q)]+' · 改选 '+changes(q)+' 帧</small>';b.onclick=()=>{k=q;i=0;refresh()};$('sceneList').append(b)}
  if(visible.length)render()
 }
 function render(){
  const [runs,a,s]=D[k],b=replay[k],bestIdx=best(k),r=F[k][1][i],max=limit();
  $('title').textContent=title(k)+' / '+k.split('/')[1];
- $('numbers').innerHTML=['Adapt B','固定 0','最佳固定档 '+names[bestIdx],'最佳固定档 − B'].map((t,j)=>'<div><small>'+t+'</small><b>'+[num(s[5]),num(s[2]),num(s[bestIdx]),sign(gap(k))][j]+'</b></div>').join('');
+ $('numbers').innerHTML=['Adapt B','固定 0','最佳固定档 c = '+names[bestIdx],'最佳固定档 − B'].map((t,j)=>'<div><small>'+t+'</small><b>'+[num(s[5]),num(s[2]),num(s[bestIdx]),sign(gap(k))][j]+'</b></div>').join('');
  $('plan').classList.toggle('active',!actual);$('world').classList.toggle('active',actual);
  $('pair').textContent=pair?'显示全部轨迹':'只看 B 与最佳固定档';
+ $('bestFixed').textContent='★ 本场最优 c = '+names[bestIdx]+(autoBest?' · 已选':'');
+ $('bestFixed').setAttribute('aria-pressed',String(autoBest));
  $('solo').hidden=!actual&&!$('compare').checked;
  $('solo').textContent=solo?'恢复叠加':'只看当前档';
  const mask=solo?names.map((_,a)=>a===active()):show.map((x,n)=>pair?(n===5||n===bestIdx):x);
- $('legend').innerHTML=names.map((v,n)=>'<label><input type="checkbox" '+(mask[n]?'checked':'')+'>'+dot(n)+v+'</label>').join('');
- $('legend').querySelectorAll('input').forEach((e,n)=>e.onchange=()=>{solo=false;show=mask.slice();show[n]=e.checked;pair=false;render()});
+ $('legend').innerHTML=names.map((v,n)=>'<label class="'+(n===bestIdx?'winner':'')+'"><input type="checkbox" '+(mask[n]?'checked':'')+'>'+dot(n)+v+(n===bestIdx?' ★ 最优':'')+'</label>').join('');
+ $('legend').querySelectorAll('input').forEach((e,n)=>e.onchange=()=>{solo=false;autoBest=false;show=mask.slice();show[n]=e.checked;pair=false;render()});
  $('compareLabel').hidden=actual;$('legend').hidden=$('pair').hidden=!actual&&!$('compare').checked;
  $('follow').value=active();draw(mask);
  $('time').max=max;$('time').value=i;$('clock').textContent='第 '+(i+1)+' 帧　'+num(i*.25)+' / '+num(max*.25)+' s';
@@ -296,8 +306,8 @@ for(const name of ['dataset','difficulty','condition','sort','risk'])$(name).onc
 $('query').oninput=$('threshold').oninput=refresh;
 $('clear').onclick=()=>{$('query').value=$('difficulty').value=$('dataset').value='';$('condition').value='all';refresh()};
 $('reset').onclick=()=>{$('threshold').value=10;$('risk').checked=true;if($('condition').value==='change')$('condition').value='all';refresh()};
-$('solo').onclick=()=>{solo=!solo;pair=false;show.fill(true);render()};
-$('pair').onclick=()=>{solo=false;pair=!pair;show.fill(true);render()};
+$('solo').onclick=()=>{autoBest=false;solo=!solo;pair=false;show.fill(true);render()};
+$('pair').onclick=()=>{autoBest=false;solo=false;pair=!pair;show.fill(true);render()};
 $('plan').onclick=()=>{actual=false;go(i)};$('world').onclick=()=>{actual=true;go(i)}; $('compare').onchange=()=>render();
 $('first').onclick=()=>go(0);$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('time').oninput=()=>go(+$('time').value);
 $('play').onclick=()=>{if(timer){stop();return}if(i>=limit())i=0;$('play').textContent='暂停';render();timer=setInterval(()=>{i++;render();if(i>=limit())stop()},250)};
