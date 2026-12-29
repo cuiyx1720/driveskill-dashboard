@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SkillDrive · 论文工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172843;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}button,input{font:inherit;color:inherit}button,a{touch-action:manipulation}button{border:0;background:none;cursor:pointer}button:disabled{cursor:progress;opacity:.7}
+:focus-visible{outline:3px solid #86b5ff;outline-offset:3px}
+main{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(18px,4vw,62px)}
+a{text-decoration:none;color:#415975}a:hover{text-decoration:underline}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.6px;font-weight:750;color:#172843}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.brand svg{background:#173059;border-radius:9px;color:#b5e8fd;padding:5px}
+article{display:grid;align-self:center;justify-self:center;width:min(900px,calc(100% - 40px));grid-template-columns:43% 1fr;margin:30px auto clamp(30px,10vh,130px);background:#fff;box-shadow:0 18px 68px #14306413;border:1px solid #dee6ef;border-radius:21px;overflow:hidden}
+aside{background:linear-gradient(148deg,#142847,#244680);padding:42px 36px;display:flex;flex-direction:column;justify-content:space-between;color:white;gap:26px}
+aside strong{font:600 35px/1.2 Georgia,serif;letter-spacing:-.8px}aside p{color:#d2e0fb;margin:9px 0 0;font-size:14px}
+.art{width:100%;max-width:290px;align-self:center}
+form{padding:48px clamp(26px,4vw,54px) 38px}
+h1{margin:0 0 8px;font-size:26px;letter-spacing:.02em}h1 svg{color:#395bcc;vertical-align:-2px;margin-right:10px}
+p{margin:0;color:#516781;font-size:14px}label{font-size:14px;font-weight:600;display:block;margin:28px 0 9px}
+.field{display:flex;align-items:center;border:1px solid #c6d3e3;border-radius:9px;overflow:hidden;background:white}
+.field:focus-within{border-color:#4161cb;box-shadow:0 0 0 3px #e3ebff}input{width:100%;min-width:0;background:none;padding:13px;border:0;font-size:16px;font-family:ui-monospace,Consolas,monospace}input:focus{outline:none}
+#eye{color:#4c5e78;padding:10px 14px;font-size:13px;white-space:nowrap}
+#unlock{background:#3656c3;padding:12px;border-radius:9px;color:white;width:100%;font-weight:650;font-size:16px}
+#unlock:hover{background:#2746b3}#error{color:#a13631;font-size:13px;min-height:30px;padding:4px 0}
+.foot{border-top:1px solid #e4eaf0;margin-top:26px;padding-top:16px;font-size:13px;line-height:1.7}
+#work{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#work header{background:#172942;color:#fff;font-size:13px;padding:5px 14px;min-height:38px}
+#work a{color:#dae5f4;white-space:nowrap}#work button{color:white;font-weight:600;white-space:nowrap;padding:3px 8px}
+#saved{color:#b0e0d3;text-align:center;font-size:12px}#saved.warn{color:#ffd2a3}
+iframe{display:block;border:0;flex:1 1 0;min-height:0;width:100%;background:#fff}
+@media(max-width:710px){header{font-size:13px}.brand{font-size:17px}article{grid-template-columns:1fr;max-width:440px;width:calc(100% - 30px);margin:12px auto 42px}aside{display:block;position:relative;padding:22px 24px;overflow:hidden}aside strong{font-size:27px}aside p{font-size:12px;margin:6px 0 0}.art{width:125px;position:absolute;right:-8px;top:-6px;opacity:.62}form{padding:27px 23px}h1{font-size:21px}label{margin-top:22px}#work header{gap:4px;padding:5px 8px}.foot{margin-top:20px}}
+@media(max-width:390px){.art{width:86px;right:0;top:5px}aside p{font-size:11px}form{padding:24px 18px}}
+</style>
+</head>
+<body>
+<main id="gate">
+<header><a class="brand" href="./#skilldrive"><svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 9 3m12 18L15 3M12 4v3m0 4v3m0 4v3"/></svg>DriveSkill</a><a href="./#skilldrive">← 返回看板</a></header>
+<article>
+<aside>
+<div><strong>SkillDrive</strong><p>中英对照　改稿议题　结构重排　改稿记录</p></div>
+<svg class="art" aria-hidden="true" viewBox="0 0 310 219">
+<g stroke="#6689be" stroke-width="1.2"><path d="M9 58H301M9 96H301M9 134H301M9 172H301M41 14V205M98 14V205M155 14V205M212 14V205M269 14V205" stroke-dasharray="1 6"/></g>
+<g stroke="#b4caf1"><path d="M27 43Q94 26 155 62Q216 26 283 43V189Q218 173 155 209Q92 173 27 189Z" fill="#294d83"/>
+<path d="M39 32Q96 17 155 52Q214 17 271 32V178Q213 165 155 197Q97 165 39 178Z" fill="#f7fbff"/><path d="M155 52V196" stroke-width="2"/></g>
+<g stroke="#92abd0" stroke-width="3"><path d="M58 84q34-4 76 12M58 97q31-4 66 8M58 110q34-4 76 12M58 143q30-4 58 5M176 72q36-16 75-13M176 85q35-16 75-13M176 98q32-14 62-13"/></g>
+<path stroke="#3e61aa" stroke-width="6" d="M59 59q21-3 48 4"/>
+<path stroke="#28619c" stroke-width="2.8" stroke-dasharray="4 5" d="M176 158Q200 122 252 137"/>
+<path stroke="#d5783f" stroke-width="3" d="M176 158Q201 119 249 111"/>
+<circle cx="249" cy="111" r="4" fill="#d5783f" stroke="#d5783f"/><path d="m251 20 10-10 11 11-10 10-52 52-16 6 5-17Z" stroke="#d78545" fill="#ffd698"/><path d="m200 72 10 11m41-63 11 11" stroke="#ad582f"/>
+</svg>
+</aside>
+<form id="form" autocomplete="off">
+<h1><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg>解锁论文工作台</h1>
+<p>输入分享者提供的口令，在当前浏览器中解密完整稿件。</p>
+<label for="key">访问口令</label>
+<div class="field"><input id="key" type="password" required spellcheck="false" autocomplete="off" placeholder="粘贴口令" maxlength="96" aria-describedby="error"><button type="button" id="eye" aria-pressed="false">显示</button></div>
+<div id="error" role="status" aria-live="polite"></div>
+<button id="unlock" type="submit">解锁并进入　→</button>
+<p class="foot">改稿进度加密保存在当前浏览器。换设备前，请在「导出与交接」中备份进度。刷新页面或锁定后需要重新输入口令。</p>
+</form>
+</article>
+</main>
+<div id="work" hidden><header><a href="./#skilldrive">← 返回看板</a><span id="saved" role="status"></span><button id="lock">锁定</button></header></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const digest='dc08708d1f323b80e05ec72c752e3cad6868b3c00712f783c38dc98744d2d3e4', encoder=new TextEncoder(), decoder=new TextDecoder('utf-8',{fatal:true});
+const prefix='skilldrive:encrypted:v1:', magic=encoder.encode('SKILLV01');
+let encrypted=null, desk=null, busy=false, session=0, pending=0, failed=false;
+function mask(){ $('key').type='password';$('eye').setAttribute('aria-pressed','false');$('eye').textContent='显示' }
+$('eye').onclick=()=>{if($('key').type==='text')mask();else{$('key').type='text';$('eye').textContent='隐藏';$('eye').setAttribute('aria-pressed','true')}};
+async function packet(){
+ if(encrypted)return encrypted;
+ const response=await fetch('./skilldrive.bin?v='+digest.slice(0,16),{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+ if(!response.ok)throw Error();
+ const buf=new Uint8Array(await response.arrayBuffer());
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(hash!==digest||decoder.decode(buf.slice(0,8))!=='SKILLV01')throw Error();
+ return encrypted=buf;
+}
+async function derive(material,salt){
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function status(){
+ $('saved').className=failed?'warn':'';
+ $('saved').textContent=failed?'保存失败，请导出进度备份':pending?'正在加密保存…':'进度仅存于本浏览器';
+}
+function base64(bytes){
+ let str='';for(let i=0;i<bytes.length;i+=16384)str+=String.fromCharCode(...bytes.subarray(i,i+16384));
+ return btoa(str);
+}
+const unbase64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+// The unmodified file keeps its original storage. Only the unlocked copy uses this encrypted adapter.
+async function progress(material,docHash,id){
+ const root=prefix+docHash+':', records=new Map(),versions=new Map();
+ const storageKey='skilldrive:draft:'+docHash.slice(0,16);
+ const names=[storageKey,storageKey+'-ui',storageKey+'-reading'];
+ let salt,localKey;
+ try{
+   const encoded=localStorage.getItem(root+'salt');
+   if(encoded)salt=unbase64(encoded);
+   else {salt=crypto.getRandomValues(new Uint8Array(24));localStorage.setItem(root+'salt',base64(salt))}
+   localKey=await derive(material,salt);
+   for(const name of names){
+     const prior=localStorage.getItem(root+name);
+     if(!prior)continue;
+     const b=unbase64(prior);
+     const v=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:encoder.encode(root+name)},localKey,b.subarray(12));
+     records.set(name,decoder.decode(v));
+   }
+ }catch{failed=true;localKey=null}
+ return {
+   getItem(name){return records.get(name)??null},
+   setItem(name,text){
+     if(id!==session||!names.includes(name)||!localKey)throw Error('Storage unavailable');
+     if(records.get(name)===text)return;
+     records.set(name,text);
+     const version=(versions.get(name)||0)+1;
+     versions.set(name,version);pending++;status();
+     const iv=crypto.getRandomValues(new Uint8Array(12));
+     crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encoder.encode(root+name)},localKey,encoder.encode(text))
+       .then(buf=>{
+         if(versions.get(name)!==version||session!==id)return;
+         const out=new Uint8Array(12+buf.byteLength);out.set(iv);out.set(new Uint8Array(buf),12);
+         localStorage.setItem(root+name,base64(out));
+       }).catch(()=>{if(session===id)failed=true}).finally(()=>{if(session===id){pending--;status()}});
+   }
+ };
+}
+function closeDesk(){
+ session++;if(desk){URL.revokeObjectURL(desk.src);desk.remove();desk=null}delete window.skilldriveStore;
+ $('work').hidden=true;$('gate').hidden=false;$('key').value='';mask();$('error').textContent='';
+ pending=0;failed=false;busy=false;$('unlock').disabled=false;$('unlock').textContent='解锁并进入　→';
+}
+$('lock').onclick=()=>{if(pending)return;if(failed&&!confirm('改稿进度未能保存，建议先导出备份。仍要锁定吗？'))return;closeDesk();$('key').focus()};
+window.addEventListener('beforeunload',e=>{if(desk&&(pending||failed)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pagehide',closeDesk);
+$('form').onsubmit=async event=>{
+ event.preventDefault();
+ if(busy)return;
+ if(!window.isSecureContext||!window.crypto?.subtle||!window.DecompressionStream){$('error').textContent='请使用最新版浏览器，通过 HTTPS 打开。';return}
+ const id=++session;busy=true;mask();$('error').textContent='';$('unlock').disabled=true;
+ let message='加密文件加载失败，请检查网络或刷新页面。';
+ try{
+   let value=$('key').value.toUpperCase().replace(/[\s-]/g,'').replace(/(.{5})(?=.)/g,'$1-');
+   $('key').value='';
+   const material=await crypto.subtle.importKey('raw',encoder.encode(value),'PBKDF2',false,['deriveKey']); value='';
+   $('unlock').textContent='正在读取加密稿件…';
+   const bytes=await packet();
+   if(id!==session)return;
+   $('unlock').textContent='正在本机解密…';
+   const key=await derive(material,bytes.slice(8,24));
+   message='口令不正确，请核对后重试。';
+   const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(24,36),additionalData:magic},key,bytes.subarray(36));
+   message='无法打开工作台，请刷新页面后重试。';
+   const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+   let page=decoder.decode(await new Response(stream).arrayBuffer());
+   if(id!==session)return;
+   const block=page.match(/<script[^>]*id=["']doc["'][^>]*>(.*?)<\/script>/s);
+   const hash=JSON.parse(block[1]).sha;
+   const store=await progress(material,hash,id);
+   if(id!==session)return;
+   window.skilldriveStore=store;
+   page=page.replace(/\blocalStorage\.(getItem|setItem)\(/g,'parent.skilldriveStore.$1(')
+     .replace('这是本地预览稿，含你指定的新版图 1。工作台离线运行，不改原论文，也不连接 Overleaf。','这是加密分享的稿件快照。解锁后所有编辑在当前浏览器完成，不会同步到 Overleaf。')
+     .replace('相同浏览器和文件路径','相同浏览器和网址').replace('许可附在便携包内','许可随原稿提供');
+   desk=document.createElement('iframe');desk.title='SkillDrive 论文改稿工作台';
+   const documentUrl=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
+   desk.onload=()=>URL.revokeObjectURL(documentUrl);desk.src=documentUrl;
+   $('work').appendChild(desk);$('work').hidden=false;$('gate').hidden=true;status();
+ }catch{
+   if(id===session){closeDesk();$('error').textContent=message;$('key').focus()}
+ }
+};
+</script>
+</body>
+</html>
