@@ -59,7 +59,11 @@ iframe{display:block;border:0;flex:1 1 0;min-height:0;width:100%;background:#fff
 <h1><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg>解锁论文工作台</h1>
 <p>输入分享者提供的口令，在当前浏览器中解密完整稿件。</p>
 <label for="key">访问口令</label>
-<div class="field"><input id="key" type="password" required spellcheck="false" autocomplete="off" placeholder="粘贴口令" maxlength="96" aria-describedby="error"><button type="button" id="eye" aria-pressed="false">显示</button></div>
+<div class="field"><input id="key" type="password" required spellcheck="false" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="输入口令" maxlength="96" aria-describedby="error"><button type="button" id="eye" aria-pressed="false">显示</button></div>
+<div id="prior" hidden>
+<label for="oldKey">发现旧批注，输入原口令可一并导入</label>
+<div class="field"><input id="oldKey" type="password" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="选填，留空保留旧记录" maxlength="96"></div>
+</div>
 <div id="error" role="status" aria-live="polite"></div>
 <button id="unlock" type="submit">解锁并进入　→</button>
 <p class="foot">改稿进度加密保存在当前浏览器。换设备前，请在「导出与交接」中备份进度。刷新页面或锁定后需要重新输入口令。</p>
@@ -70,8 +74,14 @@ iframe{display:block;border:0;flex:1 1 0;min-height:0;width:100%;background:#fff
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const digest='dc08708d1f323b80e05ec72c752e3cad6868b3c00712f783c38dc98744d2d3e4', encoder=new TextEncoder(), decoder=new TextDecoder('utf-8',{fatal:true});
-const prefix='skilldrive:encrypted:v1:', magic=encoder.encode('SKILLV01');
+const digest='7c454789f5998b51d0b4d5f429edf203ecb27ae6b3b916bae6d9bdc9d11e26fe', encoder=new TextEncoder(), decoder=new TextDecoder('utf-8',{fatal:true});
+const prefix='skilldrive:encrypted:v2:', previous='skilldrive:encrypted:v1:', magic=encoder.encode('SKILLV01');
+function checkPrior(){
+ try{
+   $('prior').hidden=!Object.keys(localStorage).some(k=>k.startsWith(previous)&&/:skilldrive:draft:[a-f0-9]{16}$/i.test(k)&&!localStorage.getItem(prefix+k.slice(previous.length)));
+ }catch{$('prior').hidden=true}
+}
+checkPrior();
 let encrypted=null, desk=null, busy=false, session=0, pending=0, failed=false;
 function mask(){ $('key').type='password';$('eye').setAttribute('aria-pressed','false');$('eye').textContent='显示' }
 $('eye').onclick=()=>{if($('key').type==='text')mask();else{$('key').type='text';$('eye').textContent='隐藏';$('eye').setAttribute('aria-pressed','true')}};
@@ -96,6 +106,36 @@ function base64(bytes){
  return btoa(str);
 }
 const unbase64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decryptEntry(key,label,b){
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:encoder.encode(label)},key,b.subarray(12));
+ return decoder.decode(plain);
+}
+// Old entries stay intact. Import the draft last, only after all values authenticate.
+async function importPrior(material,hash,id){
+ const from=previous+hash+':',to=prefix+hash+':',draft='skilldrive:draft:'+hash.slice(0,16);
+ const legacy=$('oldKey').value.toUpperCase().replace(/[\s-]/g,'').replace(/(.{5})(?=.)/g,'$1-');
+ $('oldKey').value='';
+ if(!legacy||!localStorage.getItem(from+draft)||localStorage.getItem(to+draft))return;
+ const priorKey=await crypto.subtle.importKey('raw',encoder.encode(legacy),'PBKDF2',false,['deriveKey']);
+ const old=await derive(priorKey,unbase64(localStorage.getItem(from+'salt')));
+ const salt=localStorage.getItem(to+'salt')||base64(crypto.getRandomValues(new Uint8Array(24)));
+ const current=await derive(material,unbase64(salt)),writes=[];
+ for(const name of [draft+'-ui',draft+'-reading',draft]){
+   const prior=localStorage.getItem(from+name);
+   if(!prior||localStorage.getItem(to+name))continue;
+   const text=await decryptEntry(old,from+name,unbase64(prior));
+   const iv=crypto.getRandomValues(new Uint8Array(12));
+   const buf=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encoder.encode(to+name)},current,encoder.encode(text));
+   const b=new Uint8Array(12+buf.byteLength);b.set(iv);b.set(new Uint8Array(buf),12);
+   if(await decryptEntry(current,to+name,b)!==text)throw Error();
+   writes.push([to+name,base64(b)]);
+ }
+ if(id!==session||localStorage.getItem(to+draft))return;
+ const existing=localStorage.getItem(to+'salt');
+ if(existing&&existing!==salt)throw Error();
+ localStorage.setItem(to+'salt',salt);
+ for(const [name,value] of writes)if(!localStorage.getItem(name))localStorage.setItem(name,value);
+}
 // The unmodified file keeps its original storage. Only the unlocked copy uses this encrypted adapter.
 async function progress(material,docHash,id){
  const root=prefix+docHash+':', records=new Map(),versions=new Map();
@@ -110,9 +150,7 @@ async function progress(material,docHash,id){
    for(const name of names){
      const prior=localStorage.getItem(root+name);
      if(!prior)continue;
-     const b=unbase64(prior);
-     const v=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:encoder.encode(root+name)},localKey,b.subarray(12));
-     records.set(name,decoder.decode(v));
+     records.set(name,await decryptEntry(localKey,root+name,unbase64(prior)));
    }
  }catch{failed=true;localKey=null}
  return {
@@ -135,7 +173,7 @@ async function progress(material,docHash,id){
 }
 function closeDesk(){
  session++;if(desk){URL.revokeObjectURL(desk.src);desk.remove();desk=null}delete window.skilldriveStore;
- $('work').hidden=true;$('gate').hidden=false;$('key').value='';mask();$('error').textContent='';
+ $('work').hidden=true;$('gate').hidden=false;$('key').value='';$('oldKey').value='';checkPrior();mask();$('error').textContent='';
  pending=0;failed=false;busy=false;$('unlock').disabled=false;$('unlock').textContent='解锁并进入　→';
 }
 $('lock').onclick=()=>{if(pending)return;if(failed&&!confirm('改稿进度未能保存，建议先导出备份。仍要锁定吗？'))return;closeDesk();$('key').focus()};
@@ -148,7 +186,7 @@ $('form').onsubmit=async event=>{
  const id=++session;busy=true;mask();$('error').textContent='';$('unlock').disabled=true;
  let message='加密文件加载失败，请检查网络或刷新页面。';
  try{
-   let value=$('key').value.toUpperCase().replace(/[\s-]/g,'').replace(/(.{5})(?=.)/g,'$1-');
+   let value=$('key').value.trim();
    $('key').value='';
    const material=await crypto.subtle.importKey('raw',encoder.encode(value),'PBKDF2',false,['deriveKey']); value='';
    $('unlock').textContent='正在读取加密稿件…';
@@ -164,6 +202,10 @@ $('form').onsubmit=async event=>{
    if(id!==session)return;
    const block=page.match(/<script[^>]*id=["']doc["'][^>]*>(.*?)<\/script>/s);
    const hash=JSON.parse(block[1]).sha;
+   message='旧批注导入失败，请核对原口令。留空可直接进入，旧记录会保留。';
+   await importPrior(material,hash,id);
+   if(id!==session)return;
+   message='无法打开工作台，请刷新页面后重试。';
    const store=await progress(material,hash,id);
    if(id!==session)return;
    window.skilldriveStore=store;
